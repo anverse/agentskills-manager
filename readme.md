@@ -18,9 +18,6 @@ The dominant workflow today is manual copy-paste: find a useful skill, drop it i
 ## Installation
 
 ```bash
-# npm
-npm install -g agentskills-manager
-
 # Homebrew (coming soon)
 brew install agentskills-manager
 
@@ -93,11 +90,11 @@ By default, skills install to `.agents/skills/` — the cross-agent location rea
 | `asm upgrade [skill]` | Refresh lockfile to latest matching versions |
 | `asm validate` | Check that the spec is well-formed |
 | `asm diff` | Show drift between installed skills and the lockfile |
-| `asm agents list` | Show built-in agent definitions |
+| `asm agents list` | List the agents `asm` knows about out of the box (e.g. `claude-code`, `cursor`, `default`) along with the skill directories they install to — useful when declaring `agents:` in `agentskills.yml` |
 
 ## Targeting agents
 
-Different agents read skills from different directories. Claude Code reads `.claude/skills/`, Cursor reads `.cursor/skills/` and `.agents/skills/`, and most agentskills-compatible tools read `.agents/skills/` as the cross-agent default.
+Different agents read skills from different directories. Claude Code reads `.claude/skills/`, Cursor reads `.cursor/skills/`, and most agentskills-compatible tools read `.agents/skills/` as the cross-agent default.
 
 Good news: when an agent supports multiple skill directories, **it merges them** rather than picking one. So you can have skills in both `.agents/skills/` and `.claude/skills/` and Claude Code will see both. Project-level skills typically override personal ones if names collide.
 
@@ -115,9 +112,9 @@ Add an `agents` block at the root of `agentskills.yml` to declare which agents y
 version: 1
 
 agents:
+  - default          # installs to .agents/skills/
   - claude-code      # installs to .claude/skills/
   - cursor           # installs to .cursor/skills/ and .agents/skills/
-  - default          # installs to .agents/skills/
 
 skills:
   - name: code-reviewer
@@ -287,4 +284,4 @@ Issues and PRs welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the dev setup
 
 ## License
 
-MIT
+Apache 2.0
