@@ -2,9 +2,7 @@
 
 > Declarative skill management for AI coding agents — define once, install reproducibly.
 
-`agentskills-manager` (CLI: `skipper`) is a declarative tool for managing [agentskills](https://agentskills.org) across your projects. Instead of imperatively installing skills one by one ~~with a package manager~~, you declare what your agent needs in a single config file. The tool figures out the rest — fetching, installing, locking versions, and tracking your local modifications.
-
-~~Think of your agent as a ship and skills as its cargo. The skipper reads the manifest, loads the right cargo from the right ports, and keeps a log so the same load can be reproduced anywhere.~~
+`agentskills-manager` (CLI: `asm`) is a declarative tool for managing [agentskills](https://agentskills.org) across your projects. Instead of imperatively installing skills one by one, you declare what your agent needs in a single config file. The tool figures out the rest — fetching, installing, locking versions, and tracking your local modifications.
 
 ## Why declarative?
 
@@ -15,7 +13,7 @@ The dominant workflow today is manual copy-paste: find a useful skill, drop it i
 - **Edits break the upstream link.** Copy a skill, tweak it to fit your project, and you lose the connection to its source. When the original gets a bug fix, there's no way to pull in just that change — your edits are tangled with the original and untangling them is a manual diff exercise.
 - **Updates are absent or opaque.** Most copied skills sit unchanged forever — there's nothing to trigger an update. With the plugin marketplace, updates can be applied automatically, but silently: changes land without a diff and without a review step.
 
-`agentskills-manager` fixes all four. One config file declares your skills. One lockfile pins exact versions. One command (`skipper apply`) makes reality match the spec.
+`agentskills-manager` fixes all four. One config file declares your skills. One lockfile pins exact versions. One command (`asm apply`) makes reality match the spec.
 
 ## Installation
 
@@ -34,7 +32,7 @@ cd agentskills-manager && make install
 Verify the install:
 
 ```bash
-skipper --version
+asm --version
 ```
 
 ## Quick start
@@ -42,7 +40,7 @@ skipper --version
 Initialize a new project:
 
 ```bash
-skipper init
+asm init
 ```
 
 This creates an `agentskills.yml` file in the current directory:
@@ -63,7 +61,7 @@ skills:
 Preview what will happen:
 
 ```bash
-skipper plan
+asm plan
 ```
 
 ```
@@ -76,26 +74,26 @@ Plan: 2 to install, 0 to update, 0 to remove.
 Apply the plan:
 
 ```bash
-skipper apply
+asm apply
 ```
 
 By default, skills install to `.agents/skills/` — the cross-agent location read by Cursor and other agentskills-compatible tools. To target a specific agent like Claude Code (which reads `.claude/skills/`), see the next section.
 
-`skipper apply` also writes `agentskills.lock` pinning exact versions and content hashes. Commit both files to git.
+`asm apply` also writes `agentskills.lock` pinning exact versions and content hashes. Commit both files to git.
 
 ## Daily commands
 
 | Command | What it does |
 |---------|--------------|
-| `skipper init` | Create a new `agentskills.yml` |
-| `skipper plan` | Show what `apply` would change |
-| `skipper apply` | Install/update skills to match the spec |
-| `skipper add <skill>` | Add a skill to the spec and install it |
-| `skipper remove <skill>` | Remove a skill from the spec and uninstall it |
-| `skipper upgrade [skill]` | Refresh lockfile to latest matching versions |
-| `skipper validate` | Check that the spec is well-formed |
-| `skipper diff` | Show drift between installed skills and the lockfile |
-| `skipper agents list` | Show built-in agent definitions |
+| `asm init` | Create a new `agentskills.yml` |
+| `asm plan` | Show what `apply` would change |
+| `asm apply` | Install/update skills to match the spec |
+| `asm add <skill>` | Add a skill to the spec and install it |
+| `asm remove <skill>` | Remove a skill from the spec and uninstall it |
+| `asm upgrade [skill]` | Refresh lockfile to latest matching versions |
+| `asm validate` | Check that the spec is well-formed |
+| `asm diff` | Show drift between installed skills and the lockfile |
+| `asm agents list` | Show built-in agent definitions |
 
 ## Targeting agents
 
@@ -103,11 +101,11 @@ Different agents read skills from different directories. Claude Code reads `.cla
 
 Good news: when an agent supports multiple skill directories, **it merges them** rather than picking one. So you can have skills in both `.agents/skills/` and `.claude/skills/` and Claude Code will see both. Project-level skills typically override personal ones if names collide.
 
-`skipper` lets you control which agents you're targeting and where skills land.
+`asm` lets you control which agents you're targeting and where skills land.
 
 ### Default behavior
 
-If you don't configure anything, `skipper` installs to `.agents/skills/` — the broadest-compatibility location. Most modern agents read this directory.
+If you don't configure anything, `asm` installs to `.agents/skills/` — the broadest-compatibility location. Most modern agents read this directory.
 
 ### Declaring target agents globally
 
@@ -127,11 +125,11 @@ skills:
     version: ^2.1.0
 ```
 
-`skipper` ships with built-in definitions for common agents (`claude-code`, `cursor`, `default`, and others as the ecosystem grows). Run `skipper agents list` to see the built-in list.
+`asm` ships with built-in definitions for common agents (`claude-code`, `cursor`, `default`, and others as the ecosystem grows). Run `asm agents list` to see the built-in list.
 
 ### Custom agent definitions
 
-If you use an agent `skipper` doesn't know about, define it inline:
+If you use an agent `asm` doesn't know about, define it inline:
 
 ```yaml
 agents:
@@ -170,7 +168,7 @@ skills:
     agents: [claude-code]         # only installs for Claude Code
 ```
 
-When `agents` is set on a skill, it must reference agents already declared in the global `agents` block — `skipper` errors out otherwise to catch typos.
+When `agents` is set on a skill, it must reference agents already declared in the global `agents` block — `asm` errors out otherwise to catch typos.
 
 ### Why declare agents at all?
 
@@ -240,9 +238,9 @@ my-project/
 For surgical edits to existing skill files, generate a diff:
 
 ```bash
-skipper dev code-reviewer       # opens a writable copy
+asm dev code-reviewer       # opens a writable copy
 # ... edit files ...
-skipper freeze code-reviewer    # turns your changes into a patch file
+asm freeze code-reviewer    # turns your changes into a patch file
 ```
 
 The patch is stored as `patches/code-reviewer.patch` and reapplied on every `apply`. If the upstream skill changes incompatibly, the patch fails loudly — exactly what you want.
@@ -252,7 +250,7 @@ The patch is stored as `patches/code-reviewer.patch` and reapplied on every `app
 When modifications get substantial, promote the skill to a local package:
 
 ```bash
-skipper fork code-reviewer
+asm fork code-reviewer
 ```
 
 This copies the skill into `skills/code-reviewer/` and rewrites your `agentskills.yml` to point at the local path. From there, it's yours to evolve.
@@ -273,7 +271,7 @@ my-project/
 └── .cursor/skills/      # installed skills for Cursor (gitignore)
 ```
 
-Only the install directories for agents you actually target will be created. Always gitignore them — they're regenerated from `agentskills.lock` on every `skipper apply`.
+Only the install directories for agents you actually target will be created. Always gitignore them — they're regenerated from `agentskills.lock` on every `asm apply`.
 
 ## Configuration reference
 

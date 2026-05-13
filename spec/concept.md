@@ -33,8 +33,8 @@ This separation mirrors the `package.json` / `package-lock.json` / `node_modules
 |-----------|---------------------------|--------------------------------------|
 | Source of truth | Shell history | `agentskills.yml` |
 | Reproducibility | None | Lockfile |
-| Onboarding | "Run these 12 commands" | `skip apply` |
-| Drift detection | None | `skip diff` |
+| Onboarding | "Run these 12 commands" | `asm apply` |
+| Drift detection | None | `asm diff` |
 | Updates | Per-skill, manual | Batched, reviewable |
 | Modifications | Lost on reinstall | First-class (overrides/patches/forks) |
 
@@ -89,10 +89,10 @@ For surgical edits, the tool generates a unified diff stored at `patches/<skill-
 
 **Workflow:**
 ```
-skip dev <skill>     # copies skill into a writable scratch location
+asm dev <skill>     # copies skill into a writable scratch location
 # edit files freely
-skip diff <skill>    # shows current changes vs. upstream
-skip freeze <skill>  # turns scratch changes into a committed patch file
+asm diff <skill>    # shows current changes vs. upstream
+asm freeze <skill>  # turns scratch changes into a committed patch file
 ```
 
 **Pros:** Surgical, survives minor upstream changes, breaks loudly on conflicts (which is correct — forces re-review).
@@ -103,7 +103,7 @@ skip freeze <skill>  # turns scratch changes into a committed patch file
 When changes outgrow patches, promote the skill to a local package:
 
 ```
-skip fork <skill>
+asm fork <skill>
 ```
 
 This copies the skill into `skills/<skill-name>/` and rewrites the spec entry to point at the local path. From there, the skill is owned by the project.
@@ -116,7 +116,7 @@ By making every modification explicit (config block, overlay file, patch file, o
 
 ## Install directory contract
 
-The install directory (e.g. `.claude/skills/`) is treated as **fully tool-owned and regeneratable**. Users never edit it directly. `skip apply` may wipe and rebuild it from scratch.
+The install directory (e.g. `.claude/skills/`) is treated as **fully tool-owned and regeneratable**. Users never edit it directly. `asm apply` may wipe and rebuild it from scratch.
 
 This contract is what enables deterministic builds: the install state is always a pure function of `(spec, lock, overrides, patches, forked-skills)`.
 
@@ -208,12 +208,7 @@ Notably absent: `destroy` (too dramatic for skills — `remove` and `apply --pru
 
 ## Config file resolution
 
-The tool supports two filenames with equal precedence:
-
-- `agentskills.yml` (default, ecosystem-aligned)
-- `skillkit.yml` (alternative, future-aligned if rebranding)
-
-If both exist, the tool errors out and asks the user to pick one — silent precedence is a bug magnet.
+A single config filename is supported: `agentskills.yml`. There is no fallback name and no alternative-name resolution chain — silent precedence between competing config files is a bug magnet, and the project has a fixed scope and a fixed name.
 
 YAML is the default format. JSON and TOML may be supported later based on demand.
 
