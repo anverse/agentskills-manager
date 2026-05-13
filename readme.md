@@ -1,10 +1,10 @@
 # agentskills-manager
 
-> Declarative skill management for AI coding agents — define once, install reproducibly.
+> A package manager for AI agent skills — declare your dependencies, lock versions, install reproducibly.
 
-`agentskills-manager` (CLI: `asm`) is a declarative tool for managing [agentskills](https://agentskills.org) across your projects. Instead of imperatively installing skills one by one, you declare what your agent needs in a single config file. The tool figures out the rest — fetching, installing, locking versions, and tracking your local modifications.
+`agentskills-manager` (CLI: `asm`) is a package manager for [agentskills](https://agentskills.org). Like `npm`, `cargo`, or `bundler` for code dependencies, it lets you declare the skills your project needs in a single manifest, pins them with a lockfile, and installs them reproducibly across machines and contributors.
 
-## Why declarative?
+## Why a package manager?
 
 The dominant workflow today is manual copy-paste: find a useful skill, drop it into `.claude/skills/`, commit, done. That works for one project once — but the approach breaks down as soon as you try to share skills across projects or keep them current:
 
@@ -13,7 +13,7 @@ The dominant workflow today is manual copy-paste: find a useful skill, drop it i
 - **Edits break the upstream link.** Copy a skill, tweak it to fit your project, and you lose the connection to its source. When the original gets a bug fix, there's no way to pull in just that change — your edits are tangled with the original and untangling them is a manual diff exercise.
 - **Updates are absent or opaque.** Most copied skills sit unchanged forever — there's nothing to trigger an update. With the plugin marketplace, updates can be applied automatically, but silently: changes land without a diff and without a review step.
 
-`agentskills-manager` fixes all four. One config file declares your skills. One lockfile pins exact versions. One command (`asm apply`) makes reality match the spec.
+`agentskills-manager` fixes all four. One manifest declares your skills. One lockfile pins exact versions. One command (`asm install`) makes reality match the manifest.
 
 ## Installation
 
@@ -55,40 +55,40 @@ skills:
     version: 1.4.2
 ```
 
-Preview what will happen:
+Preview what will happen (without changing anything):
 
 ```bash
-asm plan
+asm install --dry-run
 ```
 
 ```
 + install code-reviewer @ 2.3.1 (from github.com/anthropics/skills/code-reviewer)
 + install test-writer    @ 1.4.2 (from github.com/community/skills/test-writer)
 
-Plan: 2 to install, 0 to update, 0 to remove.
+Summary: 2 to install, 0 to update, 0 to remove.
 ```
 
-Apply the plan:
+Install the skills:
 
 ```bash
-asm apply
+asm install
 ```
 
 By default, skills install to `.agents/skills/` — the cross-agent location read by Cursor and other agentskills-compatible tools. To target a specific agent like Claude Code (which reads `.claude/skills/`), see the next section.
 
-`asm apply` also writes `agentskills.lock` pinning exact versions and content hashes. Commit both files to git.
+`asm install` also writes `agentskills.lock` pinning exact versions and content hashes. Commit both files to git.
 
 ## Daily commands
 
 | Command | What it does |
 |---------|--------------|
 | `asm init` | Create a new `agentskills.yml` |
-| `asm plan` | Show what `apply` would change |
-| `asm apply` | Install/update skills to match the spec |
-| `asm add <skill>` | Add a skill to the spec and install it |
-| `asm remove <skill>` | Remove a skill from the spec and uninstall it |
+| `asm install` | Install/update skills to match the manifest and lockfile |
+| `asm install --dry-run` | Show what `install` would change without touching the filesystem |
+| `asm add <skill>` | Add a skill to the manifest and install it |
+| `asm remove <skill>` | Remove a skill from the manifest and uninstall it |
 | `asm upgrade [skill]` | Refresh lockfile to latest matching versions |
-| `asm validate` | Check that the spec is well-formed |
+| `asm validate` | Check that the manifest is well-formed |
 | `asm diff` | Show drift between installed skills and the lockfile |
 | `asm agents list` | List the agents `asm` knows about out of the box (e.g. `claude-code`, `cursor`, `default`) along with the skill directories they install to — useful when declaring `agents:` in `agentskills.yml` |
 
@@ -137,7 +137,7 @@ agents:
     user_skills_dir: ~/.myagent/skills
 ```
 
-Custom definitions can also live in a separate file (`agents.yml`) and be referenced from the main spec — useful when sharing agent profiles across projects.
+Custom definitions can also live in a separate file (`agents.yml`) and be referenced from the main manifest — useful when sharing agent profiles across projects.
 
 ### Per-skill agent targeting
 
@@ -219,7 +219,7 @@ The tool substitutes the config values into the skill at install time. If a skil
 
 ### 2. File overlays
 
-Drop modified files in a tracked `overrides/` directory. They shadow the corresponding files in the installed skill on every `apply`:
+Drop modified files in a tracked `overrides/` directory. They shadow the corresponding files in the installed skill on every `install`:
 
 ```
 my-project/
@@ -240,7 +240,7 @@ asm dev code-reviewer       # opens a writable copy
 asm freeze code-reviewer    # turns your changes into a patch file
 ```
 
-The patch is stored as `patches/code-reviewer.patch` and reapplied on every `apply`. If the upstream skill changes incompatibly, the patch fails loudly — exactly what you want.
+The patch is stored as `patches/code-reviewer.patch` and reapplied on every `install`. If the upstream skill changes incompatibly, the patch fails loudly — exactly what you want.
 
 ### 4. Forking
 
@@ -258,7 +258,7 @@ A typical project looks like this:
 
 ```
 my-project/
-├── agentskills.yml      # declarative spec (commit this)
+├── agentskills.yml      # manifest (commit this)
 ├── agentskills.lock     # pinned versions (commit this)
 ├── overrides/           # file overlays (commit this)
 ├── patches/             # generated patches (commit this)
@@ -268,7 +268,7 @@ my-project/
 └── .cursor/skills/      # installed skills for Cursor (gitignore)
 ```
 
-Only the install directories for agents you actually target will be created. Always gitignore them — they're regenerated from `agentskills.lock` on every `asm apply`.
+Only the install directories for agents you actually target will be created. Always gitignore them — they're regenerated from `agentskills.lock` on every `asm install`.
 
 ## Configuration reference
 
@@ -276,7 +276,7 @@ See [docs/config.md](docs/config.md) for the full `agentskills.yml` schema, incl
 
 ## Status
 
-Early alpha. The config format may change before 1.0. Pin to specific versions in production.
+Early alpha. The manifest format may change before 1.0. Pin to specific versions in production.
 
 ## Contributing
 
