@@ -8,12 +8,12 @@
 
 ## Why declarative?
 
-Most skill installers today follow the `npx`-style imperative model — you run a command, something gets installed, and you hope your teammate runs the same command later. That breaks down fast:
+The dominant workflow today is manual copy-paste: find a useful skill, drop it into `.claude/skills/`, commit, done. That works for one project once — but the approach breaks down as soon as you try to share skills across projects or keep them current:
 
-- **No reproducibility.** Different machines end up with different skill versions.
-- **No source of truth.** Which skills does this project actually need? Run `ls` and guess.
-- **No safe modifications.** Tweak a skill locally and your changes vanish on the next install.
-- **No review surface.** Skill updates happen silently, with no diff to review.
+- **No declared dependencies.** Skills accumulate through ad-hoc copies with nothing declaring which skill came from where. Useful skills often migrate to personal scope (`~/.claude/skills/`) to work everywhere — invisible to the team and undeclared in the project. A new contributor doesn't know what to copy or from where.
+- **Copies drift silently.** The same skill ends up copied independently into every project that needs it. Each copy evolves separately: an edit here, a tweak there, an outdated version elsewhere. There's no single source of truth — just a growing delta between files that started identical.
+- **Edits break the upstream link.** Copy a skill, tweak it to fit your project, and you lose the connection to its source. When the original gets a bug fix, there's no way to pull in just that change — your edits are tangled with the original and untangling them is a manual diff exercise.
+- **Updates are absent or opaque.** Most copied skills sit unchanged forever — there's nothing to trigger an update. With the plugin marketplace, updates can be applied automatically, but silently: changes land without a diff and without a review step.
 
 `agentskills-manager` fixes all four. One config file declares your skills. One lockfile pins exact versions. One command (`skipper apply`) makes reality match the spec.
 
