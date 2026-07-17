@@ -5,7 +5,7 @@
 
 ## Context
 
-The tool needs to locate the config file in a project directory. Options are: a single fixed filename, or a priority-ordered resolution chain of candidate names (as Taskfile does).
+The tool needs to locate the config file in a project directory. Options are: a single fixed filename, or a priority-ordered resolution chain of candidate names (as [Taskfile](https://taskfile.dev/) does).
 
 ## Decision
 
