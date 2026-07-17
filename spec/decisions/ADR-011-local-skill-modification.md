@@ -17,11 +17,11 @@ This was accompanied by dedicated commands: `asm dev <skill>`, `asm freeze <skil
 
 ## Decision
 
-**Per-project skill modification is not implemented in v1.** Install-and-use (Layer 0) is the only supported path.
+**Per-project skill modification is not implemented in v0.1.0.** Install-and-use (Layer 0) is the only supported path.
 
 ## Rationale
 
-In practice, skills are mostly installed and used verbatim. The modification use case is real but rare at this stage of the ecosystem — the overhead of designing and implementing overlay/patch/fork mechanics correctly outweighs the benefit for a v1 tool.
+In practice, skills are mostly installed and used verbatim. The modification use case is real but rare at this stage of the ecosystem — the overhead of designing and implementing overlay/patch/fork mechanics correctly outweighs the benefit for a v0.1.0 tool.
 
 The layered modification architecture is sound, but it added significant surface area (new commands, new directory conventions, conflict-resolution semantics) without a proven user demand signal.
 

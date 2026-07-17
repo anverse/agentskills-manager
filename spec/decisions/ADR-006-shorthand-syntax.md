@@ -22,7 +22,7 @@ Candidate shorthands explored:
 
 ## Decision
 
-**No shorthand syntax in v1.** Longform only.
+**No shorthand syntax in v0.1.0.** Longform only.
 
 ## Rationale
 

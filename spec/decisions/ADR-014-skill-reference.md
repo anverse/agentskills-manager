@@ -110,7 +110,7 @@ Local skills have no remote. The user is already on the filesystem and knows exa
 
 The `skill` field does not exist on `localSkill`. Adding discovery within a local path would be unnecessary complexity — if the path is wrong, it's immediately visible on the local filesystem.
 
-## Discovery scope (v1)
+## Discovery scope (v0.1.0)
 
 Search is intentionally limited to two locations:
 1. `skills/<skill>/`
@@ -120,4 +120,4 @@ The [vercel-labs/skills CLI](https://github.com/vercel-labs/skills#skill-discove
 
 `asm` deliberately limits discovery to two locations to keep the resolution rule short enough to remember without consulting the docs. Users who need to reach a skill outside these two locations have `path:` as an explicit escape hatch — no further discovery breadth is needed.
 
-This is not configurable in v1. Expanding the search scope is deferred until there is a real use case that can't be served by `path:`.
+This is not configurable in v0.1.0. Expanding the search scope is deferred until there is a real use case that can't be served by `path:`.

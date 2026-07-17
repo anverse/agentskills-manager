@@ -33,6 +33,7 @@ Architectural decisions are recorded as ADRs in `spec/decisions/`. Ordered by wh
 | [ADR-013](decisions/ADR-013-command-surface.md) | Command Surface | Accepted | 2026-05-13 |
 | [ADR-014](decisions/ADR-014-skill-reference.md) | Skill Reference (`skill` vs `path`) | Accepted | 2026-07-17 |
 | [ADR-015](decisions/ADR-015-cli-workdir-config-flag.md) | CLI Flags — Config Override and Working Directory | Accepted | 2026-07-17 |
+| [ADR-016](decisions/ADR-016-windows-support.md) | Windows Support | Accepted | 2026-07-17 |
 
 ## Config Schema
 

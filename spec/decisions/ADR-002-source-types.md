@@ -1,20 +1,20 @@
-# ADR-002: Source Types (v1)
+# ADR-002: Source Types (v0.1.0)
 
 **Status:** Accepted
 **Date:** 2026-05-26
 
 ## Context
 
-Skills can originate from different source types: remote git repositories, HTTP artifact URLs, local filesystem paths, or a centralized registry. The tool needs to declare which sources it supports in v1.
+Skills can originate from different source types: remote git repositories, HTTP artifact URLs, local filesystem paths, or a centralized registry. The tool needs to declare which sources it supports in v0.1.0.
 
 ## Decision
 
-v1 supports exactly **two source types**:
+v0.1.0 supports exactly **two source types**:
 
 1. **Git** — remote repositories via `https://` or `ssh://git@…` URLs. Supports version tags, branch names, and commit SHAs.
 2. **Local** — a path on the local filesystem, for developing a skill in-repo before pushing.
 
-All other source types (HTTP artifacts, registry, OCI) are out of scope for v1.
+All other source types (HTTP artifacts, registry, OCI) are out of scope for v0.1.0.
 
 ## Rationale
 
@@ -22,7 +22,7 @@ All other source types (HTTP artifacts, registry, OCI) are out of scope for v1.
 
 **Local** is needed for the skill development inner loop: a developer working on a skill needs to point `asm` at the local directory before the skill has been pushed to a remote. Without this, every iteration requires committing and pushing.
 
-KISS — two source types dramatically reduces the v1 parser and installer scope.
+KISS — two source types dramatically reduces the v0.1.0 parser and installer scope.
 
 ## Consequences
 

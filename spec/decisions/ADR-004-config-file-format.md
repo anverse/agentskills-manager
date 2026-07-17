@@ -19,4 +19,4 @@ Use **YAML** as the config file format.
 - JSON is more verbose and prohibits comments
 - TOML adds no meaningful advantage here
 
-JSON and TOML support may be added later based on demand; YAML is the v1 default and the only supported format at launch.
+JSON and TOML support may be added later based on demand; YAML is the v0.1.0 default and the only supported format at launch.

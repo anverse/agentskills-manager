@@ -44,4 +44,4 @@ The project needed names for: the repository, the distributed package, the CLI b
 
 ## Versioning contract
 
-After v1.0, the CLI command name is public API. It cannot change without a major version bump and a deprecation cycle (old name aliased to new name for at least one major version).
+After v0.1.0, the CLI command name is public API. It cannot change without a major version bump and a deprecation cycle (old name aliased to new name for at least one major version).

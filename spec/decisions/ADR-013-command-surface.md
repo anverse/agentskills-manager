@@ -35,5 +35,5 @@ The `diff` command is kept (matches both ecosystems and has a clear, universal m
 
 ## Consequences
 
-- `dev`, `freeze`, and `fork` are not part of the v1 command surface (see ADR-011)
+- `dev`, `freeze`, and `fork` are not part of the v0.1.0 command surface (see ADR-011)
 - Concept.md described `plan`/`apply` — that document is superseded by this ADR and the README
