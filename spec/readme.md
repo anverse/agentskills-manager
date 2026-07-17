@@ -31,6 +31,7 @@ Architectural decisions are recorded as ADRs in `spec/decisions/`. Ordered by wh
 | [ADR-011](decisions/ADR-011-local-skill-modification.md) | Per-Project Skill Modification | Rejected | 2026-07-17 |
 | [ADR-012](decisions/ADR-012-global-scope.md) | Global (User-Level) Skill Scope | Deferred | 2026-07-17 |
 | [ADR-013](decisions/ADR-013-command-surface.md) | Command Surface | Accepted | 2026-05-13 |
+| [ADR-014](decisions/ADR-014-skill-reference.md) | Skill Reference (`skill` vs `path`) | Accepted | 2026-07-17 |
 
 ## Config Schema
 

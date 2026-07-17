@@ -64,7 +64,7 @@
       }
     },
     "skill": {
-      "description": "A skill dependency. Either sourced from a git repository or from a local path.",
+      "description": "A skill dependency. Type is inferred from the fields present: 'source' (a git URL) → git skill; 'path' without 'source' → local skill. No explicit type field needed.",
       "oneOf": [
         {
           "$ref": "#/$defs/gitSkill"
@@ -76,13 +76,17 @@
     },
     "gitSkill": {
       "type": "object",
-      "description": "A skill sourced from a remote git repository.",
-      "required": ["source", "skill"],
+      "description": "A skill sourced from a remote git repository. Either 'skill', 'path', or both must be set. See ADR-014.",
+      "required": ["source"],
+      "anyOf": [
+        {"required": ["skill"]},
+        {"required": ["path"]}
+      ],
       "additionalProperties": false,
       "properties": {
         "name": {
           "type": "string",
-          "description": "Local name for the installed skill. Defaults to the value of 'skill' if omitted."
+          "description": "Local alias for the installed skill. Defaults to the 'name' field in the skill's SKILL.md frontmatter."
         },
         "source": {
           "type": "string",
@@ -94,11 +98,17 @@
         },
         "skill": {
           "type": "string",
-          "description": "Name or path of the skill within the repository. Searched first in the repo's skills directory, then in the repo root."
+          "description": "Skill name to install. The tool searches for a SKILL.md with a matching 'name' frontmatter field, first in skills/<skill>/, then in the repo root. When combined with 'path', no search is performed — the tool goes directly to 'path' and verifies the frontmatter name matches.",
+          "examples": ["code-reviewer", "brainstorming"]
+        },
+        "path": {
+          "type": "string",
+          "description": "Explicit path to the skill directory within the repository. No search is performed. When combined with 'skill', the tool verifies the frontmatter name matches 'skill' and errors on mismatch.",
+          "examples": ["skills/code-reviewer", "tools/prompts/reviewer"]
         },
         "version": {
           "type": "string",
-          "description": "Version tag or constraint to use. Mutually exclusive with 'sha'. If omitted, uses the latest commit on the default branch.",
+          "description": "Version tag or constraint. Mutually exclusive with 'sha'. If omitted, uses the latest commit on the default branch.",
           "examples": ["v1.1.0", "^2.0.0"]
         },
         "sha": {
@@ -109,7 +119,7 @@
         },
         "branch": {
           "type": "string",
-          "description": "Branch to track. If omitted, uses the repository's default branch. Ignored when 'sha' is set."
+          "description": "Branch to track. Ignored when 'sha' is set. If omitted, uses the repository's default branch."
         },
         "agents": {
           "type": "array",
@@ -122,22 +132,18 @@
     },
     "localSkill": {
       "type": "object",
-      "description": "A skill sourced from a local filesystem path. Useful during skill development before a skill is published.",
-      "required": ["path", "skill"],
+      "description": "A skill sourced from a local filesystem path. Useful during skill development before a skill is published to a remote repo. Unlike gitSkill, there is no remote to navigate — path points directly to the skill directory.",
+      "required": ["path"],
       "additionalProperties": false,
       "properties": {
         "name": {
           "type": "string",
-          "description": "Local name for the installed skill. Defaults to the value of 'skill' if omitted."
+          "description": "Local alias for the installed skill. Defaults to the 'name' field in the skill's SKILL.md frontmatter."
         },
         "path": {
           "type": "string",
-          "description": "Path to the directory containing the skill (relative to the project root or absolute).",
-          "examples": ["../my-skills-repo", "/home/user/dev/skills"]
-        },
-        "skill": {
-          "type": "string",
-          "description": "Name or path of the skill within the local directory."
+          "description": "Local filesystem path to the skill directory (relative to the project root or absolute).",
+          "examples": ["../my-skills-repo/skills/code-reviewer", "./local-skills/reviewer"]
         },
         "agents": {
           "type": "array",
