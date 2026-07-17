@@ -1,0 +1,31 @@
+version: 1
+# lockfile: .skills.lock.yml # optional lockfile path, if not specified will use agentskills.lock in the same directory as this file
+
+# for now, everything is explicit. shorthand syntax will be introduced later.
+
+agents:     # define agents that the skills will be used by. If no agents are defined, all skills will be put into the default agent directory defined in the standard (.agents/skills).
+  - default # uses .agents/skills/ as defined in the standard
+  - claude  # build in agent config, known skills dir
+  - goose   # build in agent config, known skills dir
+  - name: my-agent # custom agent definition
+    path: .my-agent/skills/
+
+skills:
+
+  - source: https://github.com/obra/superpowers # source repository to find the skill
+    skill: brainstorming # skill name or path to the skill. will first search in the skills dir, if not present, in the repo root. otherwise not found.
+    # no name specified, will use skill name
+    # no agent list specified, will use all global defined agents
+    # no sha specified, will use latest
+    # no version specified, will use latest
+    # no branch specified, will use default branch of the source repository
+
+  - name: test-driven-development # optional name to use for the skill, if not specified will use skill name
+    source: https://github.com/mattpocock/skills
+    skill: tdd
+    agents: [default, my-agent] # optional list of agents to use the skill, if not specified will use all global defined agents
+    version: v1.1.0 # optional version to use for the skill, if not specified will use latest
+
+  - source: ssh://git@github.com:anthropics/skills # allows for ssh protocol, useful for private repos
+    skill: algorithmic-art
+    sha: 0877baec7eeb7d1a61706b4981af6fdbbde09023 # specific commit hash to use, useful for pinning to a specific version
