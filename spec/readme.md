@@ -27,7 +27,7 @@ Architectural decisions are recorded as ADRs in `spec/decisions/`. Ordered by wh
 | [ADR-007](decisions/ADR-007-agent-targeting.md) | Per-Skill Agent Targeting | Accepted | 2026-05-26 |
 | [ADR-008](decisions/ADR-008-config-filename.md) | Config Filename Resolution | Accepted | 2026-05-26 |
 | [ADR-009](decisions/ADR-009-lockfile.md) | Lockfile Format and Naming | Accepted | 2026-07-17 |
-| [ADR-010](decisions/ADR-010-implementation-language.md) | Implementation Language | Open | 2026-07-17 |
+| [ADR-010](decisions/ADR-010-implementation-language.md) | Implementation Language | Accepted | 2026-07-17 |
 | [ADR-011](decisions/ADR-011-local-skill-modification.md) | Per-Project Skill Modification | Rejected | 2026-07-17 |
 | [ADR-012](decisions/ADR-012-global-scope.md) | Global (User-Level) Skill Scope | Deferred | 2026-07-17 |
 | [ADR-013](decisions/ADR-013-command-surface.md) | Command Surface | Accepted | 2026-05-13 |
