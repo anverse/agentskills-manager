@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentskills.io/schema/v1.schema.json",
+  "title": "agentskills.yml",
+  "description": "Configuration schema for agentskills-manager (asm). Declares skill dependencies for a project.",
+  "type": "object",
+  "required": ["version", "skills"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "type": "integer",
+      "const": 1,
+      "description": "Schema version. Must be 1 for this schema."
+    },
+    "lockfile": {
+      "type": "string",
+      "description": "Optional path to the lockfile. Defaults to 'agentskills.lock' in the same directory as this file."
+    },
+    "agents": {
+      "type": "array",
+      "description": "Default set of agents to install skills for. Skills without their own 'agents' list use this as the default. If omitted, skills are installed to .agents/skills/ (the cross-agent default).",
+      "items": {
+        "$ref": "#/$defs/agentEntry"
+      }
+    },
+    "skills": {
+      "type": "array",
+      "description": "Skills to install for this project.",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/skill"
+      }
+    }
+  },
+  "$defs": {
+    "agentEntry": {
+      "description": "An agent to target for skill installation. Either a built-in agent name or a custom agent definition.",
+      "oneOf": [
+        {
+          "type": "string",
+          "description": "Built-in agent name. See docs/agents.md for the full list.",
+          "examples": ["default", "claude-code", "cursor", "goose", "opencode", "codex", "gemini-cli", "github-copilot", "windsurf", "continue", "cline"]
+        },
+        {
+          "$ref": "#/$defs/customAgent"
+        }
+      ]
+    },
+    "customAgent": {
+      "type": "object",
+      "description": "Custom agent definition for agents asm doesn't know about out of the box.",
+      "required": ["name", "path"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Identifier for this agent. Used to reference it in per-skill 'agents' lists."
+        },
+        "path": {
+          "type": "string",
+          "description": "Filesystem path where skills should be installed for this agent (relative to the project root).",
+          "examples": [".my-agent/skills/"]
+        }
+      }
+    },
+    "skill": {
+      "description": "A skill dependency. Either sourced from a git repository or from a local path.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/gitSkill"
+        },
+        {
+          "$ref": "#/$defs/localSkill"
+        }
+      ]
+    },
+    "gitSkill": {
+      "type": "object",
+      "description": "A skill sourced from a remote git repository.",
+      "required": ["source", "skill"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Local name for the installed skill. Defaults to the value of 'skill' if omitted."
+        },
+        "source": {
+          "type": "string",
+          "description": "Git repository URL. Supports https:// and ssh://git@… protocols.",
+          "examples": [
+            "https://github.com/anthropics/skills",
+            "ssh://git@github.com:obra/superpowers"
+          ]
+        },
+        "skill": {
+          "type": "string",
+          "description": "Name or path of the skill within the repository. Searched first in the repo's skills directory, then in the repo root."
+        },
+        "version": {
+          "type": "string",
+          "description": "Version tag or constraint to use. Mutually exclusive with 'sha'. If omitted, uses the latest commit on the default branch.",
+          "examples": ["v1.1.0", "^2.0.0"]
+        },
+        "sha": {
+          "type": "string",
+          "description": "Exact commit SHA to pin. Mutually exclusive with 'version'.",
+          "pattern": "^[0-9a-f]{40}$",
+          "examples": ["0877baec7eeb7d1a61706b4981af6fdbbde09023"]
+        },
+        "branch": {
+          "type": "string",
+          "description": "Branch to track. If omitted, uses the repository's default branch. Ignored when 'sha' is set."
+        },
+        "agents": {
+          "type": "array",
+          "description": "Agents to install this skill for. Overrides the global 'agents' list entirely. Accepts the same entries as the global agents block, including custom agent definitions.",
+          "items": {
+            "$ref": "#/$defs/agentEntry"
+          }
+        }
+      }
+    },
+    "localSkill": {
+      "type": "object",
+      "description": "A skill sourced from a local filesystem path. Useful during skill development before a skill is published.",
+      "required": ["path", "skill"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Local name for the installed skill. Defaults to the value of 'skill' if omitted."
+        },
+        "path": {
+          "type": "string",
+          "description": "Path to the directory containing the skill (relative to the project root or absolute).",
+          "examples": ["../my-skills-repo", "/home/user/dev/skills"]
+        },
+        "skill": {
+          "type": "string",
+          "description": "Name or path of the skill within the local directory."
+        },
+        "agents": {
+          "type": "array",
+          "description": "Agents to install this skill for. Overrides the global 'agents' list entirely.",
+          "items": {
+            "$ref": "#/$defs/agentEntry"
+          }
+        }
+      }
+    }
+  }
+}

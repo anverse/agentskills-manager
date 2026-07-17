@@ -1,0 +1,46 @@
+# Spec
+
+This directory contains the specification for `agentskills-manager`. It is the authoritative reference for how the tool is designed to work — separate from user-facing documentation (see the root `README.md`) and separate from implementation.
+
+## Structure
+
+```
+spec/
+  readme.md          ← this file
+  decisions/         ← ADRs: one file per architectural decision
+  schema/            ← JSON Schema for agentskills.yml
+  milestones/        ← planned implementation milestones (to be added)
+```
+
+## Decisions
+
+Architectural decisions are recorded as ADRs in `spec/decisions/`. Ordered by when the decision was first captured (earliest first).
+
+| ADR | Title | Status | Date |
+|-----|-------|--------|------|
+| [ADR-001](decisions/ADR-001-naming.md) | Project and CLI Naming | Accepted | 2026-05-13 |
+| [ADR-002](decisions/ADR-002-source-types.md) | Source Types (v1) | Accepted | 2026-05-26 |
+| [ADR-003](decisions/ADR-003-config-schema.md) | Config Validation Schema | Accepted | 2026-07-17 |
+| [ADR-004](decisions/ADR-004-config-file-format.md) | Config File Format | Accepted | 2026-07-17 |
+| [ADR-005](decisions/ADR-005-config-versioning.md) | Config Schema Versioning | Accepted | 2026-07-17 |
+| [ADR-006](decisions/ADR-006-shorthand-syntax.md) | Shorthand Skill Syntax | Deferred | 2026-05-26 |
+| [ADR-007](decisions/ADR-007-agent-targeting.md) | Per-Skill Agent Targeting | Accepted | 2026-05-26 |
+| [ADR-008](decisions/ADR-008-config-filename.md) | Config Filename Resolution | Accepted | 2026-05-26 |
+| [ADR-009](decisions/ADR-009-lockfile.md) | Lockfile Format and Naming | Accepted | 2026-07-17 |
+| [ADR-010](decisions/ADR-010-implementation-language.md) | Implementation Language | Open | 2026-07-17 |
+| [ADR-011](decisions/ADR-011-local-skill-modification.md) | Per-Project Skill Modification | Rejected | 2026-07-17 |
+| [ADR-012](decisions/ADR-012-global-scope.md) | Global (User-Level) Skill Scope | Deferred | 2026-07-17 |
+| [ADR-013](decisions/ADR-013-command-surface.md) | Command Surface | Accepted | 2026-05-13 |
+
+## Config Schema
+
+`spec/schema/v1.schema.json` is the JSON Schema (draft 2020-12) for `agentskills.yml` version 1. It is the machine-readable source of truth for config structure, and can be used for editor autocompletion and CI validation. Breaking schema changes produce a new file (`v2.schema.json`, etc.) rather than modifying the existing one.
+
+To enable autocompletion in editors that support the yaml-language-server:
+
+```yaml
+# yaml-language-server: $schema=./spec/schema/v1.schema.json
+version: 1
+skills:
+  ...
+```

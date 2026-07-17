@@ -177,7 +177,12 @@ If you're fine with the default `.agents/skills/` location and your agent reads 
 
 ## Configuration reference
 
-See [docs/config.md](docs/config.md) for the full `agentskills.yml` schema, including version constraints, source types (git, http, local, registry), private registry auth, and per-environment profiles.
+See [`spec/schema/v1.schema.json`](spec/schema/v1.schema.json) for the full `agentskills.yml` schema (JSON Schema 2020-12). Key points:
+
+- `source` supports `https://` and `ssh://git@…` URLs (git) or a local `path:` for development
+- `version` accepts a tag (e.g. `v1.1.0`) or a constraint (e.g. `^2.0.0`); use `sha:` to pin an exact commit
+- `agents` at the root sets the default install targets; per-skill `agents:` overrides it entirely
+- `lockfile:` optionally sets a custom lockfile path (defaults to `agentskills.lock` next to the config)
 
 ## License
 
