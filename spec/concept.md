@@ -4,7 +4,7 @@ This document captures the conceptual foundation of `agentskills-manager` — wh
 
 ## Problem statement
 
-The [agentskills](https://agentskills.org) standard defines a portable format for AI agent capabilities. A growing ecosystem of skill repositories has emerged, alongside imperative installers like `npx skills` that fetch skills on demand.
+The [agentskills](https://agentskills.io) standard defines a portable format for AI agent capabilities. A growing ecosystem of skill repositories has emerged, alongside imperative installers like `npx skills` that fetch skills on demand.
 
 Imperative installation has well-known limitations:
 
