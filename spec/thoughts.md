@@ -9,17 +9,31 @@ The value of this tool comparing to other tools is the declarative config file a
 
 Most of the guidance I already put in the readme. You can use this as the baseline.
 
+## Package manager name
+
+see [naming.md](naming.md)
+
 ## Package manager sources
 
 For the start I would only rely on git. It seems straight forward.
 It should support both ssh and https protocols.
 It relies on the basics and therefore support various git servers. In the future we might add shorthands for certain git providers.
 
-In the future it might be handy to support other source (eg. file) as well. But for now we KISS.
+I figured git is the default choice.
+But we should also support the file protocol (if possiblet). (maybe via source: file://path/to/skill/dir). If file:// is not possible we maybe need to introduce a lcoal:// key or even broader go with a type: git|file key in the config of the skill itself. because when using a file, version, sha, etc. doesn't make sense.
+Or new idea, we have different schema types in the skill list. either git which has source, version, sha, etc. or local which has dir/path as a key.\
+We have to discuss which setup makes most sense.
 
-## Package manager name
+Here the context why local dirs is helpful: In the repo where I develop the skill, I want to directly try it. It isn't committed yet, but I want to use it. Here we need the local file option.
 
-see [naming.md](naming.md)
+For now we should only support these two optiosn (git and local).
+In the future it might be handy to support other source as well. But for now we KISS.
+
+## Config file schema
+
+We should have a config file schema that defines the structure and rules for the configuration file. This schema will help ensure that the configuration file is valid and follows the expected format.
+
+For that we should use the JSON Schema (2020-12).
 
 ## Config file type
 
@@ -27,69 +41,16 @@ Possible options: JSON, YAML, TOML, etc.
 
 I go with YAML because it easier to read, shorter, better known and more widely used than TOML. JSON is also widely used, but it is more verbose and harder to read. YAML is also more flexible and allows for comments, which is useful for configuration files.
 
----
+## Config versioning
 
-some things to discuss form the readme:
-
-agents have to be listed in global config.
-that's noot good. because if I have just on eskill I want to install at a single agent, I have to add it globally and set on all the other skills custom agents where this single one is not defined.
-
-how it should be handled:
-globals agents list acts as a default. if nothing in the skill specified, use the default.
-and within the skill definition, there can be the agent config applied again.
-if given, use this one only, overwrite the defaults (don't merge!).
-
-
-regarding agentskills.yml file name:
-
-This filenames seems to make sense. till, I want to check some more ideas for filenames:
-- .agentskills.yml
-- .agentskills
-- skills.yml
-- .skills
-
-I believe the one already in the readme makes most sense and aligns with the other package managers.
-It also provides the options to add options to use json, toml, etc. later.
-also with this yml is already covered and it does not need a custom language server so that IDEs know how to process eg. .agentskills file.
-
-----
-
-regarding the skills array definition:
-
-I also want to link directories on disk. may it be local or globals paths.
-This is very important for the following:
-
-First I thought, well when someone uses this tool, maybe they already have skills in their usage and this manager just places some more next to it.
-But then there is the trouble figuring out which one is custom and which one is managed?
-also where do I develop custom skills when I want to use them only with a single agent or later with multiple?
-I could use the fallback dir, but it;s fiddeling with a lot of directories.
-In this case it would be much easier, to ust create a skills dir within the project.
-place all custom skills in there and via agentskills-manager link each skill to the agents where it should be used.
-And then alongside pull other public skills to the agents as well.
-
-meaning we should support both single skills from a dir as well as a skills dir with multiple skills:
-
-```yaml
-# some ideas for notation:
-skills:
-  - dir: skills/* # or something like this
-  - name: *
-    dir: ./skills
-```
-
-tbd: how should the semantics look like?
-That they are easy to understand, expressive yet allow shorthands.
-
-some edge cases to tinker about:
-what if in one line I define a skill dir and in the next definition a single skill within the dir?
-What should happen? warning, error, last one wins?? no clue.
-
----
-
-should the config file has a version?
-One the one hand yes, then we can do version changes, on the other hand I'd really like to keep it out for now.
+Should the config file has a version?
+One the one hand yes, then we can do version changes, on the other hand I'd really like to keep it out for now (keep is easier).
 Because it is extra hussle a user has to do on top.
-Maybe for 
+
+But reality shows, things change. Especially in this landscape that still evolving very fast.
+I believe a version makes sense.
+Meaning the config itself includes a schema version is relies on.
+Let's keep it simple and just use a single version counter.
 
 ----
 
@@ -117,6 +78,17 @@ But it's unclear what this syntax needs to hold.
 And it's more work to implement and maintain.
 Therefore, for now we will only stick with the longform syntax.
 When we have a better understanding of the requirements and usage patterns, we will revisit the idea of a shorthand syntax.
+
+shorthand ideas so far, just for reference when we com back later:
+
+shorthand for skills, to get all the skills of a single source:
+```yaml
+# some ideas for notation:
+skills:
+  - dir: skills/* # or something like this
+  - name: *
+    dir: ./skills
+```
 
 ---
 
@@ -210,6 +182,8 @@ We still need to decide which language to use. Both have their pros and cons. Go
 
 ## Per Project skill modification
 
+status: rejected.
+
 One idea is to allow per project skill modification. Meaning, a user can modify a skill for a specific project without affecting the global skill definition. This would allow for more flexibility and customization of skills on a per-project basis.
 
 But, for now, I believe skills are mostly just installed and used. If you
@@ -217,7 +191,7 @@ But, for now, I believe skills are mostly just installed and used. If you
 That means we will plan or build a local skill modification feature for now.
 When the usage of skills changes, we can revisit this.
 
-Old comment:
+Old, deprecated comment:
 modifying skills locally.
 It's a nice idea, yet not any practice in reality.
 therefore, we'll mark it as coming soon and rather ideas then actual stuff to use.

@@ -1,5 +1,5 @@
 version: 1
-# lockfile: .skills.lock.yml # optional lockfile path, if not specified will use agentskills.lock in the same directory as this file
+# lockfile: agentskills.lock # optional lockfile path, if not specified will use `agentskills.lock` in the same directory as this file.
 
 # for now, everything is explicit. shorthand syntax will be introduced later.
 
@@ -8,7 +8,7 @@ agents:     # define agents that the skills will be used by. If no agents are de
   - claude  # build in agent config, known skills dir
   - goose   # build in agent config, known skills dir
   - name: my-agent # custom agent definition
-    path: .my-agent/skills/
+    path: .my-agent/skills/ # custom path to the skills dir for this agent.
 
 skills:
 
