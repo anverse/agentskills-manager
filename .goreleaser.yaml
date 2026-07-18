@@ -1,0 +1,91 @@
+version: 2
+
+project_name: agentskills-manager
+
+before:
+  hooks:
+    - go mod tidy
+
+builds:
+  - id: asm
+    main: ./cmd/asm
+    binary: asm
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w
+      - -X github.com/anverse/agentskills-manager/internal/buildinfo.Version={{.Version}}
+      - -X github.com/anverse/agentskills-manager/internal/buildinfo.Commit={{.ShortCommit}}
+      - -X github.com/anverse/agentskills-manager/internal/buildinfo.Date={{.Date}}
+
+archives:
+  - id: default
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files:
+      - readme.md
+      - LICENSE*
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+
+checksum:
+  name_template: "checksums.txt"
+
+source:
+  enabled: true
+
+snapshot:
+  version_template: "{{ incpatch .Version }}-snapshot"
+
+changelog:
+  use: github
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^chore:"
+
+# Package-manager manifests are published to dedicated repos: the
+# Homebrew formula to anverse/homebrew-tap and the Scoop manifest to
+# anverse/scoop-bucket. The release workflow mints TAP_GITHUB_TOKEN and
+# SCOOP_GITHUB_TOKEN from the respective release-bot GitHub Apps; see
+# .github/workflows/release.yml.
+brews:
+  - name: agentskills-manager
+    repository:
+      owner: anverse
+      name: homebrew-tap
+      token: "{{ .Env.TAP_GITHUB_TOKEN }}"
+    directory: Formula
+    homepage: "https://github.com/anverse/agentskills-manager"
+    description: "Package manager for agentskills"
+    license: "Apache-2.0"
+    commit_author:
+      name: github-actions[bot]
+      email: 41898282+github-actions[bot]@users.noreply.github.com
+    test: |
+      system "#{bin}/asm", "--version"
+
+scoops:
+  - name: agentskills-manager
+    repository:
+      owner: anverse
+      name: scoop-bucket
+      token: "{{ .Env.SCOOP_GITHUB_TOKEN }}"
+    directory: bucket
+    homepage: "https://github.com/anverse/agentskills-manager"
+    description: "Package manager for agentskills"
+    license: "Apache-2.0"
+    commit_author:
+      name: github-actions[bot]
+      email: 41898282+github-actions[bot]@users.noreply.github.com

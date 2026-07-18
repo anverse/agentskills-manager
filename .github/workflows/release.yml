@@ -1,0 +1,50 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v6
+        with:
+          go-version: "1.26.2"
+          cache: true
+      # GoReleaser pushes the Homebrew formula to anverse/homebrew-tap
+      # and the Scoop manifest to anverse/scoop-bucket. GITHUB_TOKEN
+      # cannot write to other repos, so mint installation tokens from
+      # the respective release-bot GitHub Apps (org secrets, managed in
+      # the infrastructure repo).
+      - name: mint tap token
+        id: tap-token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.HOMEBREW_BOT_APP_ID }}
+          private-key: ${{ secrets.HOMEBREW_BOT_PRIVATE_KEY }}
+          owner: anverse
+          repositories: homebrew-tap
+      - name: mint scoop token
+        id: scoop-token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.SCOOP_BOT_APP_ID }}
+          private-key: ${{ secrets.SCOOP_BOT_PRIVATE_KEY }}
+          owner: anverse
+          repositories: scoop-bucket
+      - uses: goreleaser/goreleaser-action@v7
+        with:
+          version: "~> v2"
+          args: release --clean
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAP_GITHUB_TOKEN: ${{ steps.tap-token.outputs.token }}
+          SCOOP_GITHUB_TOKEN: ${{ steps.scoop-token.outputs.token }}

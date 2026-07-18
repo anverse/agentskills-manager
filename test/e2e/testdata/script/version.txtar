@@ -1,0 +1,9 @@
+# `asm --version` prints the ldflag-injected version triple.
+exec asm --version
+stdout '^v0\.0\.1-test testcommit 1970-01-01T00:00:00Z$'
+! stderr .
+
+# `asm version` subcommand prints the same string.
+exec asm version
+stdout '^v0\.0\.1-test testcommit 1970-01-01T00:00:00Z$'
+! stderr .

@@ -1,0 +1,9 @@
+# Running `asm` with no arguments prints the help screen and exits 0.
+exec asm
+stdout 'asm is a package manager for agentskills'
+stdout 'Usage:'
+! stderr .
+
+# Unknown subcommands fail with a non-zero exit code.
+! exec asm no-such-command
+stderr 'unknown command'

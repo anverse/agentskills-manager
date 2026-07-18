@@ -1,0 +1,133 @@
+version: "3"
+
+# Top-level task runner for agentskills-manager.
+# Targets that wrap goreleaser/nix expect those tools to be on PATH; the
+# dev shell from flake.nix provides them.
+
+vars:
+  # exeExt appends ".exe" on Windows so the built binary is executable there.
+  BINARY: asm{{exeExt}}
+  PKG: ./cmd/asm
+
+env:
+  # Container runtime for scripts/smoke-test/*; override via shell env or .envrc.
+  CONTAINER_RUNTIME: '{{.CONTAINER_RUNTIME | default "docker"}}'
+  GIT_COMMIT:
+    sh: git rev-parse --short HEAD 2>/dev/null || echo none
+  BUILD_DATE:
+    sh: date -u +%Y-%m-%dT%H:%M:%SZ
+  # Dev ldflags — release builds inject real values via goreleaser.
+  LDFLAGS: '-s -w -X github.com/anverse/agentskills-manager/internal/buildinfo.Version=dev -X github.com/anverse/agentskills-manager/internal/buildinfo.Commit={{.GIT_COMMIT}} -X github.com/anverse/agentskills-manager/internal/buildinfo.Date={{.BUILD_DATE}}'
+
+tasks:
+  verify:
+    desc: Review step — lint, build, and run all tests
+    cmds:
+      - task: lint
+      - task: build
+      - task: test
+      - task: e2e
+
+  build:
+    desc: Build the asm binary into bin/
+    cmds:
+      - mkdir -p bin
+      - go build -ldflags "{{.LDFLAGS}}" -o bin/{{.BINARY}} {{.PKG}}
+
+  run:
+    desc: Build and run the binary with arbitrary args, e.g. `task run -- install --dry-run`
+    deps: [build]
+    cmds:
+      - ./bin/{{.BINARY}} {{.CLI_ARGS}}
+
+  test:
+    desc: Run unit tests
+    cmds:
+      - go test ./...
+
+  e2e:
+    desc: Run end-to-end testscript suite
+    deps: [build]
+    cmds:
+      - go test ./test/e2e/...
+
+  lint:
+    desc: go vet + gofmt check
+    cmds:
+      - go vet ./...
+      - cmd: |
+          out=$(gofmt -l .)
+          if [ -n "$out" ]; then
+            echo "::error::gofmt issues:"
+            echo "$out"
+            exit 1
+          fi
+        silent: true
+
+  fmt:
+    desc: Format all Go source files
+    cmds:
+      - go fmt ./...
+
+  tidy:
+    desc: Tidy go.mod and go.sum
+    cmds:
+      - go mod tidy
+
+  clean:
+    desc: Remove build artifacts (bin/)
+    cmds:
+      - rm -rf bin
+
+  test:cover:
+    desc: Run unit tests with coverage report
+    cmds:
+      - go test -coverprofile=coverage.out ./...
+      - go tool cover -func=coverage.out
+
+  goreleaser:snapshot:
+    desc: Dry-run the goreleaser pipeline locally (no publish)
+    cmds:
+      - goreleaser release --snapshot --clean
+
+  release:
+    desc: Cut a real release — bumps flake, commits, tags, pushes (use `task release VERSION=vX.Y.Z`)
+    silent: true
+    preconditions:
+      - sh: '[ -n "{{.VERSION}}" ]'
+        msg: 'VERSION is required, e.g. `task release VERSION=v0.0.1`'
+    cmds:
+      - ./scripts/release.sh {{.VERSION}}
+
+  nix:build:
+    desc: Build via the nix flake
+    cmds:
+      - nix build .#default
+
+  nix:run:
+    desc: Run the flake-built binary's --version
+    cmds:
+      - nix run .#default -- --version
+
+  smoke:brew:
+    desc: Smoke-test the latest released asm via Homebrew in an isolated container
+    cmds:
+      - ./scripts/smoke-test/brew.sh
+
+  smoke:nix:
+    desc: Smoke-test the latest released asm flake in an isolated nix container
+    cmds:
+      - ./scripts/smoke-test/nix.sh
+
+  smoke:scoop:
+    desc: Smoke-test the latest released asm via Scoop on a GitHub-hosted Windows runner (needs gh auth)
+    cmds:
+      - gh workflow run smoke-windows.yml --repo anverse/agentskills-manager
+      - echo "Triggered — watch https://github.com/anverse/agentskills-manager/actions/workflows/smoke-windows.yml"
+
+  smoke:
+    desc: Run all release smoke tests (brew + nix locally, scoop on a Windows runner)
+    cmds:
+      - task: smoke:brew
+      - task: smoke:nix
+      - task: smoke:scoop

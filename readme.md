@@ -42,6 +42,13 @@ Or one-shot:
 nix run github:anverse/agentskills-manager
 ```
 
+### Scoop (Windows)
+
+```powershell
+scoop bucket add anverse https://github.com/anverse/scoop-bucket
+scoop install anverse/agentskills-manager
+```
+
 ## Quick start
 
 Initialize a new project:
