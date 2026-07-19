@@ -9,8 +9,14 @@ spec/
   readme.md          ← this file
   decisions/         ← ADRs: one file per architectural decision
   schema/            ← JSON Schema for agentskills.yml
-  milestones/        ← planned implementation milestones (to be added)
+  milestones/        ← planned implementation milestones
 ```
+
+## Milestones
+
+| Milestone | Scope |
+|-----------|-------|
+| [v0.1](milestones/v0.1.md) | Release train v0.0.1 → v0.1.0: full ADR-013 command surface, first production-ready release |
 
 ## Decisions
 
@@ -34,6 +40,7 @@ Architectural decisions are recorded as ADRs in `spec/decisions/`. Ordered by wh
 | [ADR-014](decisions/ADR-014-skill-reference.md) | Skill Reference (`skill` vs `path`) | Accepted | 2026-07-17 |
 | [ADR-015](decisions/ADR-015-cli-workdir-config-flag.md) | CLI Flags — Config Override and Working Directory | Accepted | 2026-07-17 |
 | [ADR-016](decisions/ADR-016-windows-support.md) | Windows Support | Accepted | 2026-07-17 |
+| [ADR-017](decisions/ADR-017-store-and-materialization.md) | Store and Materialization | Accepted | 2026-07-19 |
 
 ## Config Schema
 
