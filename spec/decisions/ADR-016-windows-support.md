@@ -49,3 +49,19 @@ Windows symlinks require either admin privileges or Developer Mode — neither i
 **Decision: symlink on Unix, copy on Windows.** Go's `os.Symlink` returns an error on Windows without Developer Mode; the fallback to copy is handled transparently. This gives the best experience on each platform without requiring elevated privileges.
 
 This must be implemented before the install mechanism is written.
+
+## Update (ADR-017)
+
+ADR-017 extends this decision and defines the two open pieces it left implicit:
+
+- **What the symlink points at:** a per-user content-addressed store
+  (`~/.cache/agentskills/store/sha256-…/<name>/`). Agent directories link at the
+  per-skill store path; the skills *root* is always a real directory and is
+  never itself symlinked.
+- **Copy is now a first-class mode, not only the Windows fallback.** It is
+  selectable everywhere via `--copy`/`--link` and `ASM_LINK`, because copy is
+  the always-satisfiable, self-contained representation (needed for CI, Docker,
+  and deployments that ship only the project directory). Windows is one case of
+  the general "copy when symlink is unavailable or unwanted" rule.
+
+See ADR-017 for the full store layout and the symlink-vs-copy resolution order.

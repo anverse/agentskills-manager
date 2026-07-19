@@ -1,0 +1,165 @@
+# ADR-017: Store and Materialization
+
+**Status:** Accepted
+**Date:** 2026-07-19
+
+## Context
+
+Skills are installed into one or more agent directories (`.claude/skills/`,
+`.agents/skills/`, `.cursor/skills/`, …). ADR-016 decided "symlink on Unix, copy
+on Windows" — but it never defined **what the symlink points at**. There is no
+named "real copy" of a skill anywhere in the spec. The moment a skill targets
+several agents (ADR-007), or the same skill is used across several projects,
+that gap forces a choice: duplicate the skill into every agent directory, or
+give it a single home that the agent directories reference.
+
+Two facts make the single-home option cheap:
+
+- ADR-009 already computes and records a per-skill **content hash** in the
+  lockfile. That hash is a ready-made content-addressed identity.
+- v0.0.5 already introduces a per-user cache directory for cloned git repos.
+
+This ADR defines the substrate: where the one real copy of a skill lives, and
+how agent directories reference it. It is inspired by pnpm's global
+content-addressable store (one physical copy of every file, projects link in)
+and by the `vercel-labs/skills` placement model (a canonical location that
+agent-specific directories link into).
+
+## Decision
+
+### 1. Content-addressed store (global, per-user)
+
+A single per-user store holds the one real copy of every resolved skill.
+
+- **Location:** `~/.cache/agentskills/store/`, honoring `$XDG_CACHE_HOME`.
+  Co-located with the git clone cache from v0.0.5 (`~/.cache/agentskills/`).
+- **Layout:** `store/sha256-<hex>/<skill-name>/`
+  - `sha256-<hex>` is the ADR-009 content hash — the store key and authority on
+    identity.
+  - `<skill-name>` is the skill's **upstream SKILL.md frontmatter `name:`** —
+    content-intrinsic, so it lives inside the hashed tree and every consumer of
+    that hash derives the identical leaf. It is deliberately **not** the ADR-014
+    `name:` alias: the alias is per-project, the store is global, so letting the
+    alias name a store path would let one project's rename fork the store for
+    everyone. The alias names only the *agent-directory entry* (§2), never the
+    store leaf.
+- **Immutable.** Written once via staging → verify (computed hash MUST equal the
+  lockfile `content`) → atomic rename into place. Read-only thereafter. A
+  mismatch aborts (poisoned source or rewritten tag).
+- **Deduplicated.** Each resolved git skill is stored exactly once; identical
+  content across projects and agents shares one physical copy.
+- **Local `path:` skills are not admitted to the store.** Agent directories link
+  directly to the user's source directory, preserving the live development loop
+  that is the entire reason `path:` exists (ADR-002). Their content hash is
+  still recorded in the lockfile for `diff`/verification.
+
+**Why the `/<skill-name>/` leaf instead of linking the hash dir directly:** it
+makes the store legible to a human operator — `ls` the store and you see *what*
+each hash resolves to without reading files — and it is a safety hatch. Skill
+identity in the agentskills standard rides on the SKILL.md frontmatter `name:`,
+so a hash-named directory is normally fine; but any agent that identifies a
+skill by its resolved directory *basename* would otherwise read the skill's name
+as `sha256-…`. The frontmatter-name leaf defends against that without the store
+having to know which agents do it.
+
+### 2. Materialization
+
+For each `(skill, agent)` pair, the skill is materialized into the agent's
+skills directory as a reference to its store path (or, for local skills, to the
+source directory).
+
+- **The agent's skills root is always a real directory.** `.claude/skills/`,
+  `.agents/skills/`, etc. are created as ordinary directories.
+- **Only the per-skill entry is a link.** `.claude/skills/<alias>` →
+  `store/sha256-…/<skill-name>/`, where `<alias>` is the ADR-014 `name:` alias
+  (or the upstream frontmatter name if no alias is set) and `<skill-name>` is
+  the content-intrinsic store leaf (§1). The per-project alias lives only on the
+  left, in the agent directory; the global store path on the right never sees
+  it.
+- **Never symlink the skills root itself.** Claude Code's discovery glob
+  (`skills/**/SKILL.md`) does not descend into a *symlinked parent directory* —
+  a documented, repeatedly-regressed breakage. Per-skill symlinks, by contrast,
+  are officially supported ("a `<skill-name>` entry … can be a symlink to a
+  directory elsewhere on disk; Claude Code follows the symlink and reads
+  SKILL.md from the target") and are the established ecosystem convention
+  (`vercel-labs/skills`).
+
+Updating a skill is a matter of repointing its link at the new store path.
+
+### 3. Symlink vs copy
+
+There are exactly two materialization strategies: **symlink** (into the store)
+and **copy** (real files in the agent directory). Reflink/hardlink are merely
+cheaper copies and are deferred (see below).
+
+The governing asymmetry: **copy is always satisfiable; symlink is not.** Every
+platform and filesystem can copy; symlinking can be forbidden (Windows without
+Developer Mode/admin) or unhelpful (a deployment that ships only the project
+directory, where a link into `~/.cache` dangles). Copy is therefore the
+dominant, safe representation; symlink is an optimization a machine *offers*.
+
+**Resolution rule:** materialize by **copy if any layer requires or requests
+it; otherwise symlink.** An explicit `--link=symlink` insists on symlink but
+still yields to the capability veto.
+
+Layers, highest precedence first (the capability veto always wins):
+
+1. **Capability** — cannot symlink (e.g. Windows without privilege) → copy.
+2. **CLI flag** — `--copy` / `--link=copy|symlink|auto`.
+3. **Env var** — `ASM_LINK=copy|symlink|auto`.
+4. *(deferred)* **Machine-local config** — a per-machine persistent preference.
+5. *(deferred)* **Project manifest key** — one-directional: it may request
+   `copy` (self-contained), but may **never force symlink**, since symlink is
+   not portable. Requesting copy is always reproducible because every machine
+   can honor it.
+6. **Default** — symlink where supported, else copy.
+
+**Materialization strategy is a runtime, per-machine decision. It is never
+recorded in the lockfile or manifest.** The lockfile pins *content*; each
+machine picks its *representation*. This is what keeps ADR's reproducibility
+promise intact across a mixed fleet: the bytes an agent reads are identical
+whether they arrived by symlink or copy.
+
+**v0.1 ships:** capability auto-detection + `--copy`/`--link` flag + `ASM_LINK`
+env. That already covers the machine case (Windows) and the run/deployment case
+(CI, Docker, self-contained builds). The two deferred layers slot in without a
+breaking change.
+
+## Deferred
+
+- **Per-agent copy capability.** asm will **not** maintain a table of which
+  agents handle symlinks. Agents run in many versions; a symlink bug in one
+  version is transient, and asm is not an agent-bug tracker. If per-agent
+  control is ever needed, it belongs in **user config** — the user knows which
+  agents and versions they run — not in a judgment baked into asm's built-in
+  agent registry. The ADR-007 agent-definition shape can carry such a field
+  later if demand appears.
+- **Project manifest key** for self-contained/copy installs. Achievable
+  meanwhile with `ASM_LINK=copy` (e.g. a committed `.envrc`) or `asm install
+  --copy`. Deferred until there is demand for a declarative, contributor-proof
+  project setting.
+- **Store garbage collection and GC roots.** The store is a cache under
+  `~/.cache` and may grow unbounded in v0.1. An `asm gc` with a roots registry
+  is deferred.
+- **Reflink/hardlink materialization.** Cheaper copies (CoW reflink on
+  Btrfs/XFS/APFS; hardlink on same-filesystem). Skills are a handful of small
+  files, so the payoff is negligible against the added cross-filesystem
+  caveats. Deferred.
+
+## Consequences
+
+- **ADR-016 is amended** (see that ADR): its symlinks now target the store, and
+  copy is a first-class mode selectable everywhere — not only the Windows
+  fallback.
+- The store key **reuses the ADR-009 content hash** — no new hashing concept is
+  introduced.
+- Cross-project and cross-agent deduplication for git skills is a property of
+  the layout, not a separate feature.
+- Skill identity relies on SKILL.md frontmatter `name:` (the agentskills
+  standard); the `/<name>/` store leaf is a defensive alias, not the source of
+  identity.
+- Windows installs and self-contained/cloud deployments converge on copy mode,
+  yielding self-contained agent directories with no external dependency.
+- Reproducibility (v0.1 acceptance criterion #2) is defined over *content*, not
+  filesystem representation: symlink vs copy may legitimately differ per
+  machine while installs remain byte-identical in what the agent reads.
