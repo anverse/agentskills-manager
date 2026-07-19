@@ -1,5 +1,11 @@
 # agentskills-manager
 
+> [!WARNING]
+> **Status: concept & development phase.** This project is not ready for production use yet.
+> The documentation below describes the target design; most commands are not implemented yet,
+> and the CLI surface, config format, and lockfile format may still change without notice.
+> See [`spec/milestones/v0.1.md`](spec/milestones/v0.1.md) for the roadmap to the first production-ready release (v0.1.0).
+
 `agentskills-manager` (CLI: `asm`) is a package manager for [agentskills](https://agentskills.io).
 Like `npm`, `uv` or `cargo` for code dependencies, you declare the skills for your project in a single config.
 `agentskills-manager` pins them with a lockfile, and installs them reproducibly across machines and contributors.
