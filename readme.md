@@ -84,8 +84,9 @@ asm install --dry-run
 ```
 
 ```
-+ install brainstorming  @ v6.1.1 (from [github.com/anthropics/skills/code-reviewer](https://github.com/obra/superpowers))
-+ install test-writer    @ main (SHA: fa0fa64) (from github.com/community/skills/test-writer)
+.agents/skills/          (default)
+  + brainstorming        v6.1.1           install   (github.com/obra/superpowers)
+  + skill-creator        main @ fa0fa64   install   (github.com/anthropics/skills)
 
 Summary: 2 to install, 0 to update, 0 to remove.
 ```
@@ -128,7 +129,7 @@ agents:
 
 skills:
   - skill: code-reviewer
-    source: github.com/anthropics/skills
+    source: https://github.com/anthropics/skills
 ```
 
 `asm` ships with built-in definitions for common agents (`default`, `claude-code`, `cursor`, and others as the ecosystem grows). Run `asm agents list` to see the built-in list.
@@ -153,16 +154,16 @@ agents:
   - cursor
 
 skills:
-  - name: code-reviewer
-    source: github.com/anthropics/skills/code-reviewer
+  - skill: code-reviewer
+    source: https://github.com/anthropics/skills
     # uses both targeted agents (default behavior)
 
-  - name: cursor-only-helper
-    source: github.com/community/skills/cursor-helper
+  - skill: cursor-helper
+    source: https://github.com/community/skills
     agents: [cursor]              # only installs for Cursor
 
-  - name: claude-debug-flow
-    source: github.com/community/skills/claude-debug
+  - skill: claude-debug
+    source: https://github.com/community/skills
     agents: [claude-code]         # only installs for Claude Code
 ```
 
@@ -192,8 +193,8 @@ If you're fine with the default `.agents/skills/` location and your agent reads 
 
 See [`spec/schema/v1.schema.json`](spec/schema/v1.schema.json) for the full `agentskills.yml` schema (JSON Schema 2020-12). Key points:
 
-- `source` supports `https://` and `ssh://git@…` URLs (git) or a local `path:` for development
-- `version` accepts a tag (e.g. `v1.1.0`) or a constraint (e.g. `^2.0.0`); use `sha:` to pin an exact commit
+- `source` supports `https://` and `ssh://` URLs as well as scp-style `git@host:path` (git); use a local `path:` (without `source`) for development. The scheme is required — bare `github.com/owner/repo` is not accepted
+- `version` pins an exact tag (e.g. `v1.1.0`); use `sha:` to pin an exact commit, or `branch:` to track a branch — the three are mutually exclusive (semver constraints like `^2.0.0` are planned, not yet supported)
 - `agents` at the root sets the default install targets; per-skill `agents:` overrides it entirely
 - `lockfile:` optionally sets a custom lockfile path (defaults to `agentskills.lock` next to the config)
 
