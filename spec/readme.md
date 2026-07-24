@@ -8,7 +8,8 @@ This directory contains the specification for `agentskills-manager`. It is the a
 spec/
   readme.md          ← this file
   decisions/         ← ADRs: one file per architectural decision
-  schema/            ← JSON Schema for agentskills.yml
+  concepts/          ← behavioral specs that span multiple commands/ADRs
+  schema/            ← JSON Schemas for agentskills.yml and agentskills.lock
   milestones/        ← planned implementation milestones
 ```
 
@@ -41,10 +42,28 @@ Architectural decisions are recorded as ADRs in `spec/decisions/`. Ordered by wh
 | [ADR-015](decisions/ADR-015-cli-workdir-config-flag.md) | CLI Flags — Config Override and Working Directory | Accepted | 2026-07-17 |
 | [ADR-016](decisions/ADR-016-windows-support.md) | Windows Support | Accepted | 2026-07-17 |
 | [ADR-017](decisions/ADR-017-store-and-materialization.md) | Store and Materialization | Accepted | 2026-07-19 |
+| [ADR-018](decisions/ADR-018-content-hash.md) | Content Hash Algorithm | Accepted | 2026-07-19 |
+| [ADR-019](decisions/ADR-019-lockfile-schema.md) | Lockfile Schema | Accepted | 2026-07-19 |
+| [ADR-020](decisions/ADR-020-git-execution.md) | Git Execution Strategy | Accepted | 2026-07-19 |
+| [ADR-021](decisions/ADR-021-git-urls-and-revisions.md) | Git Source URLs and Revision Selection | Accepted | 2026-07-19 |
+| [ADR-022](decisions/ADR-022-add-remove-cli.md) | `asm add` / `asm remove` Argument Grammar | Accepted | 2026-07-19 |
+| [ADR-023](decisions/ADR-023-install-ownership.md) | Installed-Entry Ownership and Reconciliation Safety | Accepted | 2026-07-19 |
+
+## Concepts
+
+Behavioral specifications that span multiple commands or ADRs — narrower than an ADR (no alternatives weighed), broader than a schema (they define observable behavior).
+
+| Concept | Scope |
+|---------|-------|
+| [Install target resolution](concepts/install-targets.md) | Agent → directory resolution, de-duplication by resolved path, installed-name uniqueness, plan output |
+| [CLI output and exit codes](concepts/cli-output.md) | stdout/stderr discipline, exit codes (incl. `diff`/`validate`), color/TTY rules |
+| [Manifest style and `asm init`](concepts/manifest-style.md) | Canonical key order, empty-`skills` validity, the exact `init` template |
 
 ## Config Schema
 
 `spec/schema/v1.schema.json` is the JSON Schema (draft 2020-12) for `agentskills.yml` version 1. It is the machine-readable source of truth for config structure, and can be used for editor autocompletion and CI validation. Breaking schema changes produce a new file (`v2.schema.json`, etc.) rather than modifying the existing one.
+
+`spec/schema/lock.v1.schema.json` is the equivalent schema for `agentskills.lock` (lockfile version 1, see ADR-019). Lockfile versions evolve independently of config versions.
 
 To enable autocompletion in editors that support the yaml-language-server:
 

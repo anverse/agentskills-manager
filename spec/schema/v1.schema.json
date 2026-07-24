@@ -24,9 +24,8 @@
       }
     },
     "skills": {
-      "type": "array",
-      "description": "Skills to install for this project.",
-      "minItems": 1,
+      "type": ["array", "null"],
+      "description": "Skills to install for this project. May be empty (or contain only comments, which YAML parses as null) — 'asm init' generates it that way and removing the last skill must keep the manifest valid.",
       "items": {
         "$ref": "#/$defs/skill"
       }
@@ -38,7 +37,7 @@
       "oneOf": [
         {
           "type": "string",
-          "description": "Built-in agent name. See docs/agents.md for the full list.",
+          "description": "Built-in agent name. See docs/supported-agents.md for the full list.",
           "examples": ["default", "claude-code", "cursor", "goose", "opencode", "codex", "gemini-cli", "github-copilot", "windsurf", "continue", "cline"]
         },
         {
@@ -82,6 +81,11 @@
         {"required": ["skill"]},
         {"required": ["path"]}
       ],
+      "allOf": [
+        {"not": {"required": ["version", "sha"]}},
+        {"not": {"required": ["version", "branch"]}},
+        {"not": {"required": ["sha", "branch"]}}
+      ],
       "additionalProperties": false,
       "properties": {
         "name": {
@@ -90,10 +94,11 @@
         },
         "source": {
           "type": "string",
-          "description": "Git repository URL. Supports https:// and ssh://git@… protocols.",
+          "description": "Git repository URL. Accepts https://, ssh:// URLs, and scp-style git@host:path (what forges produce for SSH clones). A scheme is required for https — bare 'github.com/owner/repo' is rejected. See ADR-021.",
           "examples": [
             "https://github.com/anthropics/skills",
-            "ssh://git@github.com:obra/superpowers"
+            "ssh://git@github.com/obra/superpowers",
+            "git@github.com:obra/superpowers"
           ]
         },
         "skill": {
@@ -108,18 +113,18 @@
         },
         "version": {
           "type": "string",
-          "description": "Version tag or constraint. Mutually exclusive with 'sha'. If omitted, uses the latest commit on the default branch.",
-          "examples": ["v1.1.0", "^2.0.0"]
+          "description": "Exact version tag (e.g. v1.1.0), resolved against the repository's tags. Semver constraints (^, ~, ranges) are deferred (ADR-021). 'version', 'sha', and 'branch' are mutually exclusive — at most one may be set. If none is set, uses the HEAD of the default branch.",
+          "examples": ["v1.1.0", "v6.1.1"]
         },
         "sha": {
           "type": "string",
-          "description": "Exact commit SHA to pin. Mutually exclusive with 'version'.",
+          "description": "Exact commit SHA to pin. Mutually exclusive with 'version' and 'branch' (ADR-021).",
           "pattern": "^[0-9a-f]{40}$",
           "examples": ["0877baec7eeb7d1a61706b4981af6fdbbde09023"]
         },
         "branch": {
           "type": "string",
-          "description": "Branch to track. Ignored when 'sha' is set. If omitted, uses the repository's default branch."
+          "description": "Branch to track. Mutually exclusive with 'version' and 'sha' (ADR-021). If no selector is set, uses the repository's default branch."
         },
         "agents": {
           "type": "array",
