@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentskills.io/schema/lock.v1.schema.json",
+  "title": "agentskills.lock",
+  "description": "Lockfile schema for agentskills-manager (asm). Machine-generated; records the exact resolution of every skill in the manifest. See ADR-019.",
+  "type": "object",
+  "required": ["lockfileVersion", "skills"],
+  "additionalProperties": false,
+  "properties": {
+    "lockfileVersion": {
+      "type": "integer",
+      "const": 1,
+      "description": "Lockfile schema version. Independent of the config schema version."
+    },
+    "skills": {
+      "type": "object",
+      "description": "Locked skills, keyed by installed name (the manifest 'name' alias, or the upstream frontmatter name if no alias is set). Keys are written in sorted order.",
+      "additionalProperties": {
+        "$ref": "#/$defs/entry"
+      }
+    }
+  },
+  "$defs": {
+    "entry": {
+      "oneOf": [
+        { "$ref": "#/$defs/gitEntry" },
+        { "$ref": "#/$defs/localEntry" }
+      ]
+    },
+    "gitEntry": {
+      "type": "object",
+      "description": "A skill resolved from a remote git repository.",
+      "required": ["type", "source", "skill", "path", "sha", "content"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "git"
+        },
+        "source": {
+          "type": "string",
+          "description": "Repository URL, verbatim from the manifest."
+        },
+        "skill": {
+          "type": "string",
+          "description": "Upstream SKILL.md frontmatter 'name'. Also the store leaf directory (ADR-017)."
+        },
+        "path": {
+          "type": "string",
+          "description": "Resolved repo-relative path to the skill directory. Recorded even when the skill was found via convention search, so installs from the lockfile never re-run discovery."
+        },
+        "sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$",
+          "description": "Resolved commit SHA. The authority for checkout."
+        },
+        "version": {
+          "type": "string",
+          "description": "Resolved version tag. Present only when the manifest entry used 'version'."
+        },
+        "branch": {
+          "type": "string",
+          "description": "Tracked branch. Present only when the manifest entry used 'branch'."
+        },
+        "content": {
+          "type": "string",
+          "pattern": "^sha256-[0-9a-f]{64}$",
+          "description": "ADR-018 tree hash of the skill directory. Also the store key (ADR-017)."
+        }
+      },
+      "allOf": [
+        { "not": { "required": ["version", "branch"] } }
+      ]
+    },
+    "localEntry": {
+      "type": "object",
+      "description": "A skill resolved from a local filesystem path.",
+      "required": ["type", "path", "skill", "content"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "local"
+        },
+        "path": {
+          "type": "string",
+          "description": "Filesystem path to the skill directory, verbatim from the manifest."
+        },
+        "skill": {
+          "type": "string",
+          "description": "Upstream SKILL.md frontmatter 'name'."
+        },
+        "content": {
+          "type": "string",
+          "pattern": "^sha256-[0-9a-f]{64}$",
+          "description": "ADR-018 tree hash of the skill directory at lock time. Local sources are mutable; see 'asm diff'."
+        }
+      }
+    }
+  }
+}
