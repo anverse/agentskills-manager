@@ -36,4 +36,11 @@ Source type is discriminated by key:
 - `source: https://…` or `source: ssh://git@…` → git
 - `path: ./local/dir` → local (distinct key, avoids overloading `source` with local paths)
 
-The exact key name for local skills (`path` vs `local` vs `dir`) is reflected in the JSON Schema (`spec/schema/agentskills.schema.json`).
+The exact key name for local skills (`path` vs `local` vs `dir`) is reflected in the JSON Schema (`spec/schema/v1.schema.json`).
+
+## Update (ADR-021)
+
+ADR-021 defines the accepted git URL forms precisely: `https://` URLs,
+`ssh://` URLs, and scp-style `git@host:path` (what forges produce for SSH
+clones). Scheme-less HTTPS sources are rejected in v0.1. It also defines the
+`version`/`sha`/`branch` selector semantics (mutually exclusive).
