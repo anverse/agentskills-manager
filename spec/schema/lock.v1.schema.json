@@ -53,9 +53,9 @@
           "pattern": "^[0-9a-f]{40}$",
           "description": "Resolved commit SHA. The authority for checkout."
         },
-        "version": {
+        "tag": {
           "type": "string",
-          "description": "Resolved version tag. Present only when the manifest entry used 'version'."
+          "description": "Resolved tag. Present only when the manifest entry used 'tag'."
         },
         "branch": {
           "type": "string",
@@ -68,7 +68,7 @@
         }
       },
       "allOf": [
-        { "not": { "required": ["version", "branch"] } }
+        { "not": { "required": ["tag", "branch"] } }
       ]
     },
     "localEntry": {

@@ -17,14 +17,14 @@ skills:
     # no name specified, will use skill name
     # no targets specified, will use the global targets
     # no sha specified, will use latest
-    # no version specified, will use latest
+    # no tag specified, will use latest
     # no branch specified, will use default branch of the source repository
 
   - name: test-driven-development # optional name to use for the skill, if not specified will use skill name
     source: https://github.com/mattpocock/skills
     skill: tdd
     targets: [default, my-agent] # optional list of targets for this skill, if not specified will use the global targets
-    version: v1.1.0 # optional version to use for the skill, if not specified will use latest
+    tag: v1.1.0 # optional git tag to pin, matched exactly. if not specified will use latest
 
   - source: git@github.com:anthropics/skills # scp-style ssh remote (as copied from the forge), useful for private repos; ssh://git@github.com/anthropics/skills works too
     skill: algorithmic-art

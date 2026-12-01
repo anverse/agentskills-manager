@@ -9,7 +9,7 @@
 (ADR-013). The spec does not define what happens when the two disagree:
 
 - the manifest has an entry the lockfile lacks (a skill was added by hand),
-- an entry's selector changed (`version: v1.0.0` became `v1.1.0`),
+- an entry's selector changed (`tag: v1.0.0` became `v1.1.0`),
 - the lockfile has an entry the manifest no longer declares,
 - the lockfile is missing entirely.
 

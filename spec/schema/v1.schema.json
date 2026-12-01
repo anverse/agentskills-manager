@@ -95,8 +95,8 @@
         {"required": ["path"]}
       ],
       "allOf": [
-        {"not": {"required": ["version", "sha"]}},
-        {"not": {"required": ["version", "branch"]}},
+        {"not": {"required": ["tag", "sha"]}},
+        {"not": {"required": ["tag", "branch"]}},
         {"not": {"required": ["sha", "branch"]}}
       ],
       "additionalProperties": false,
@@ -124,20 +124,20 @@
           "description": "Explicit path to the skill directory within the repository. No search is performed. When combined with 'skill', the tool verifies the frontmatter name matches 'skill' and errors on mismatch.",
           "examples": ["skills/code-reviewer", "tools/prompts/reviewer"]
         },
-        "version": {
+        "tag": {
           "type": "string",
-          "description": "Exact version tag (e.g. v1.1.0), resolved against the repository's tags. Semver constraints (^, ~, ranges) are deferred (ADR-021). 'version', 'sha', and 'branch' are mutually exclusive — at most one may be set. If none is set, uses the HEAD of the default branch.",
+          "description": "Git tag to pin, matched exactly (e.g. v1.1.0). 'tag', 'sha', and 'branch' are mutually exclusive — at most one may be set. If none is set, uses the HEAD of the default branch. See ADR-021.",
           "examples": ["v1.1.0", "v6.1.1"]
         },
         "sha": {
           "type": "string",
-          "description": "Exact commit SHA to pin. Mutually exclusive with 'version' and 'branch' (ADR-021).",
+          "description": "Exact commit SHA to pin. Mutually exclusive with 'tag' and 'branch' (ADR-021).",
           "pattern": "^[0-9a-f]{40}$",
           "examples": ["0877baec7eeb7d1a61706b4981af6fdbbde09023"]
         },
         "branch": {
           "type": "string",
-          "description": "Branch to track. Mutually exclusive with 'version' and 'sha' (ADR-021). If no selector is set, uses the repository's default branch."
+          "description": "Branch to track. Mutually exclusive with 'tag' and 'sha' (ADR-021). If no selector is set, uses the repository's default branch."
         },
         "targets": {
           "type": "array",

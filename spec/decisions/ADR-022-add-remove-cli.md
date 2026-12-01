@@ -6,7 +6,7 @@
 ## Context
 
 ADR-013 names `asm add <skill>` and `asm remove <skill>` but never defines
-what `<skill>` is on the command line, how version/targets/path are expressed
+what `<skill>` is on the command line, how tag/targets/path are expressed
 when adding, or what identifies a skill for removal.
 
 ## Decision
@@ -31,7 +31,7 @@ asm add --path <local-dir> [flags]
 | `--skill` | `skill:` | Convention search / identity verification (ADR-014) |
 | `--path` | `path:` | Repo-relative (git) or filesystem path (local) |
 | `--name` | `name:` | Local alias |
-| `--version` | `version:` | Exact tag; exclusive with `--sha`/`--branch` (ADR-021) |
+| `--tag` | `tag:` | Exact tag; exclusive with `--sha`/`--branch` (ADR-021) |
 | `--sha` | `sha:` | Exact commit |
 | `--branch` | `branch:` | Branch to track |
 | `--targets` | `targets:` | Comma-separated or repeated; per-skill override (ADR-007) |
@@ -39,7 +39,7 @@ asm add --path <local-dir> [flags]
 Examples:
 
 ```bash
-asm add https://github.com/obra/superpowers --skill brainstorming --version v6.1.1
+asm add https://github.com/obra/superpowers --skill brainstorming --tag v6.1.1
 asm add git@github.com:anthropics/skills --skill code-reviewer --name reviewer --targets claude-code
 asm add --path ../my-skills/tdd --targets default,claude-code
 ```

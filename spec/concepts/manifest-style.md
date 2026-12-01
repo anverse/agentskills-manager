@@ -16,7 +16,7 @@ asm-*written* files (from `init` and `add`) follow one canonical order:
 
 Within a target object: `name`, `path`, `link`.
 
-Within a skill entry: `name`, `source`, `skill`, `path`, `version`/`sha`/
+Within a skill entry: `name`, `source`, `skill`, `path`, `tag`/`sha`/
 `branch`, `targets` — identity first, location second, revision third,
 targeting last. `asm add` appends new entries at the end of `skills:` and
 never reorders or reformats existing content (ADR-022).
@@ -57,7 +57,7 @@ targets:
 skills:
   # - source: https://github.com/obra/superpowers
   #   skill: brainstorming
-  #   version: v6.1.1
+  #   tag: v6.1.1
 ```
 
 Properties of this template:
@@ -68,7 +68,7 @@ Properties of this template:
 - `targets:` shows the pattern: `default` active, two real alternatives
   (`claude-code`, `kilo`) commented as templates, a pointer to the full list.
 - One fully-formed example skill, commented, using a real public repo and the
-  common field triple (`source`/`skill`/`version`).
+  common field triple (`source`/`skill`/`tag`).
 - The `yaml-language-server` header wires up editor autocompletion against
   the published schema `$id` (ADR-003). Until the schema is actually served
   at that URL, editors ignore it silently — the line still documents where

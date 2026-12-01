@@ -28,7 +28,7 @@ timestamps to reduce merge conflicts.
       "source": "https://github.com/obra/superpowers",
       "skill": "brainstorming",
       "path": "skills/brainstorming",
-      "version": "v6.1.1",
+      "tag": "v6.1.1",
       "sha": "0877baec7eeb7d1a61706b4981af6fdbbde09023",
       "content": "sha256-9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
     },
@@ -76,7 +76,7 @@ Git entries additionally:
 | `source` | Repository URL, verbatim from the manifest |
 | `path` | **Resolved** repo-relative skill directory — recorded even when found via `skill` search, so resolution is auditable and replay needs no search |
 | `sha` | Resolved commit, 40-hex. Always present; the authority for checkout |
-| `version` | Resolved tag — present only when the manifest used `version:` |
+| `tag` | Resolved tag — present only when the manifest used `tag:` |
 | `branch` | Branch name — present only when the manifest used `branch:` |
 
 Local entries additionally:
@@ -123,10 +123,10 @@ breaking changes produce `lock.v2.schema.json`, never edits.
 ## Consequences
 
 - v0.0.4 has a complete definition of what to write.
-- Keying by installed name makes lockfile diffs readable in review: a version
+- Keying by installed name makes lockfile diffs readable in review: a tag
   bump is a two-line diff under a stable key.
 - Recording resolved `path` for git skills means `asm install` from a lockfile
   never re-runs discovery — search happens only at lock time
   (`add`/`upgrade`/first install), replay is exact.
-- The `version`/`branch` fields mirror the manifest's selector (ADR-021), which
+- The `tag`/`branch` fields mirror the manifest's selector (ADR-021), which
   makes drift between manifest intent and locked state detectable by `asm diff`.

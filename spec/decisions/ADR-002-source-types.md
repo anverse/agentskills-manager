@@ -43,4 +43,4 @@ The exact key name for local skills (`path` vs `local` vs `dir`) is reflected in
 ADR-021 defines the accepted git URL forms precisely: `https://` URLs,
 `ssh://` URLs, and scp-style `git@host:path` (what forges produce for SSH
 clones). Scheme-less HTTPS sources are rejected in v0.1. It also defines the
-`version`/`sha`/`branch` selector semantics (mutually exclusive).
+`tag`/`sha`/`branch` selector semantics (mutually exclusive).

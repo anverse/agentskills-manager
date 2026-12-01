@@ -72,7 +72,7 @@ its own ADR.
 
 - User-level (global) skill scope. (ADR-012)
 - Shorthand syntax and forge shortcodes such as `owner/repo`. (ADR-006)
-- Semver constraints on `version`. (ADR-021)
+- Semver constraints, as a `version` selector next to `tag`. (ADR-021)
 
 ## Inspiration
 
