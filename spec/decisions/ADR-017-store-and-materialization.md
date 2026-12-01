@@ -98,46 +98,54 @@ Developer Mode/admin) or unhelpful (a deployment that ships only the project
 directory, where a link into `~/.cache` dangles). Copy is therefore the
 dominant, safe representation; symlink is an optimization a machine *offers*.
 
-**Resolution rule:** materialize by **copy if any layer requires or requests
-it; otherwise symlink.** An explicit `--link=symlink` insists on symlink but
-still yields to the capability veto.
+**Resolution rule:** per target directory, the **first layer that sets
+`copy` or `symlink` decides**; `auto` means "no preference" and passes to the
+next layer. If no layer decides, the default applies. The capability veto
+always wins: a machine that cannot symlink copies.
 
-Layers, highest precedence first (the capability veto always wins):
+Layers, highest precedence first:
 
 1. **Capability** — cannot symlink (e.g. Windows without privilege) → copy.
 2. **CLI flag** — `--copy` / `--link=copy|symlink|auto`.
 3. **Env var** — `ASM_LINK=copy|symlink|auto`.
 4. *(deferred)* **Machine-local config** — a per-machine persistent preference.
-5. *(deferred)* **Project manifest key** — one-directional: it may request
-   `copy` (self-contained), but may **never force symlink**, since symlink is
-   not portable. Requesting copy is always reproducible because every machine
-   can honor it.
-6. **Default** — symlink where supported, else copy.
+5. **Target `link`** — `link: copy` on a target entry (ADR-007).
+6. **Manifest `link`** — top-level `link: copy`, for every target.
+7. **Default** — symlink where supported, else copy.
 
-**Materialization strategy is a runtime, per-machine decision. It is never
-recorded in the lockfile or manifest.** The lockfile pins *content*; each
-machine picks its *representation*. This is what keeps ADR's reproducibility
+The manifest layers are one-directional: they accept only `copy`. They may
+request a self-contained install, but may **never force symlink**, since
+symlink is not portable. Requesting copy is always reproducible because every
+machine can honor it. `auto` is not a manifest value: under the rule above it
+would mean the same as leaving the key out.
+
+The manifest offers `link` **globally and per target, not per skill.** The
+reasons to copy come from the consumer of a directory, not from a skill: an
+agent that does not follow symlinked skill entries, a sandbox or container
+that mounts only the project directory, a target directory that is committed
+or shipped. skillshare draws the same line (mode per target, none per
+skill).
+
+**Materialization strategy is resolved per machine at install time. It is
+never recorded in the lockfile.** The manifest can only ask for copy, which
+every machine can honor. The lockfile pins *content*; each machine picks its
+*representation*. This is what keeps ADR's reproducibility
 promise intact across a mixed fleet: the bytes an agent reads are identical
 whether they arrived by symlink or copy.
 
-**v0.1 ships:** capability auto-detection + `--copy`/`--link` flag + `ASM_LINK`
-env. That already covers the machine case (Windows) and the run/deployment case
-(CI, Docker, self-contained builds). The two deferred layers slot in without a
+**v0.1 ships:** capability auto-detection, `--copy`/`--link` flag, `ASM_LINK`
+env, and the manifest `link: copy` (global and per target). That covers the
+machine case (Windows), the run/deployment case (CI, Docker) and the
+declarative project case. The deferred machine-local layer slots in without a
 breaking change.
 
 ## Deferred
 
-- **Per-agent copy capability.** asm will **not** maintain a table of which
-  agents handle symlinks. Agents run in many versions; a symlink bug in one
-  version is transient, and asm is not an agent-bug tracker. If per-agent
-  control is ever needed, it belongs in **user config** — the user knows which
-  agents and versions they run — not in a judgment baked into asm's built-in
-  target registry. The ADR-007 target-definition shape can carry such a field
-  later if demand appears.
-- **Project manifest key** for self-contained/copy installs. Achievable
-  meanwhile with `ASM_LINK=copy` (e.g. a committed `.envrc`) or `asm install
-  --copy`. Deferred until there is demand for a declarative, contributor-proof
-  project setting.
+- **Built-in copy defaults per agent.** asm will **not** maintain a table of
+  which agents handle symlinks. Agents run in many versions; a symlink bug in
+  one version is transient, and asm is not an agent-bug tracker. The user
+  knows which agents and versions they run and sets `link: copy` on that
+  target.
 - **Store garbage collection and GC roots.** The store is a cache under
   `~/.cache` and may grow unbounded in v0.1. An `asm gc` with a roots registry
   is deferred.

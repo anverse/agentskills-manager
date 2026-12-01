@@ -178,6 +178,23 @@ skills:
     targets: [claude-code]        # only installs for Claude Code
 ```
 
+### Copy instead of symlink
+
+By default, `asm` symlinks each skill from a shared store into the target directory. Where symlinks are not possible (e.g. Windows without Developer Mode), it copies.
+Some setups need real files: an agent that doesn't follow symlinks, or a container that mounts only the project directory.
+Request copies for all targets or for one:
+
+```yaml
+link: copy                # all targets
+
+targets:
+  - default
+  - name: claude-code
+    link: copy            # only this target
+```
+
+`asm install --copy` and the `ASM_LINK=copy` environment variable do the same for a single run or machine.
+
 ### Why declare targets at all?
 
 If you're fine with the default `.agents/skills/` location and your agent reads it, you don't need to declare anything. Declaring targets matters when:
@@ -207,6 +224,7 @@ See [`spec/schema/v1.schema.json`](spec/schema/v1.schema.json) for the full `age
 - `source` supports `https://` and `ssh://` URLs as well as scp-style `git@host:path` (git); use a local `path:` (without `source`) for development. The scheme is required — bare `github.com/owner/repo` is not accepted
 - `version` pins an exact tag (e.g. `v1.1.0`); use `sha:` to pin an exact commit, or `branch:` to track a branch — the three are mutually exclusive (semver constraints like `^2.0.0` are planned, not yet supported)
 - `targets` at the root sets the default install targets; per-skill `targets:` overrides it entirely
+- `link: copy` (top level or on a target) installs real copies instead of symlinks
 - `lockfile:` optionally sets a custom lockfile path (defaults to `agentskills.lock` next to the config)
 
 ## Alternatives

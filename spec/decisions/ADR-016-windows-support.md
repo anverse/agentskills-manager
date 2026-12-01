@@ -59,7 +59,8 @@ ADR-017 extends this decision and defines the two open pieces it left implicit:
   per-skill store path; the skills *root* is always a real directory and is
   never itself symlinked.
 - **Copy is now a first-class mode, not only the Windows fallback.** It is
-  selectable everywhere via `--copy`/`--link` and `ASM_LINK`, because copy is
+  selectable everywhere via `--copy`/`--link`, `ASM_LINK` and the manifest
+  `link: copy` (globally or per target), because copy is
   the always-satisfiable, self-contained representation (needed for CI, Docker,
   and deployments that ship only the project directory). Windows is one case of
   the general "copy when symlink is unavailable or unwanted" rule.

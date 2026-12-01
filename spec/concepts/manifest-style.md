@@ -10,8 +10,11 @@ asm-*written* files (from `init` and `add`) follow one canonical order:
 
 1. `version` — always first
 2. `lockfile` — if set (and future top-level metadata)
-3. `targets`
-4. `skills`
+3. `link` — if set
+4. `targets`
+5. `skills`
+
+Within a target object: `name`, `path`, `link`.
 
 Within a skill entry: `name`, `source`, `skill`, `path`, `version`/`sha`/
 `branch`, `targets` — identity first, location second, revision third,

@@ -16,6 +16,10 @@
       "type": "string",
       "description": "Optional path to the lockfile. Defaults to 'agentskills.lock' in the same directory as this file."
     },
+    "link": {
+      "$ref": "#/$defs/link",
+      "description": "Request copy materialization for every target. Without it, asm symlinks where the machine supports it. CLI flags and the ASM_LINK env take precedence. See ADR-017."
+    },
     "targets": {
       "type": "array",
       "description": "Default install targets: the directories skills are installed into. Skills without their own 'targets' list use this as the default. If omitted, skills are installed to the 'default' target (.agents/skills/, the cross-agent location). Target names must be unique within the list. See ADR-007.",
@@ -45,10 +49,15 @@
         }
       ]
     },
+    "link": {
+      "type": "string",
+      "enum": ["copy"],
+      "description": "Materialization the manifest requests. Only 'copy' is accepted: every machine can copy, while symlinks are not portable (ADR-017)."
+    },
     "customTarget": {
       "type": "object",
-      "description": "Custom target definition, for directories asm doesn't know out of the box. A name that matches a built-in target overrides its path.",
-      "required": ["name", "path"],
+      "description": "Target definition as an object. With a built-in name, it can override the built-in's path or set 'link'. Any other name defines a custom target and requires 'path' (checked at plan time against the built-in registry).",
+      "required": ["name"],
       "additionalProperties": false,
       "properties": {
         "name": {
@@ -57,8 +66,12 @@
         },
         "path": {
           "type": "string",
-          "description": "Directory where skills are installed for this target (relative to the project root).",
+          "description": "Directory where skills are installed for this target (relative to the project root). Required for custom targets, optional for built-ins.",
           "examples": [".my-agent/skills/"]
+        },
+        "link": {
+          "$ref": "#/$defs/link",
+          "description": "Request copy materialization for this target only. See ADR-017."
         }
       }
     },

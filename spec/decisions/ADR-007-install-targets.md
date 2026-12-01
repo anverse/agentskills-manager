@@ -25,16 +25,23 @@ Built-in targets are named after the agent that reads the directory
 
 ### Shape: a list
 
-`targets:` is a list. Each entry is either a built-in name or a custom
-definition with `name` and `path`:
+`targets:` is a list. Each entry is either a built-in name or an object:
 
 ```yaml
 targets:
   - default
-  - claude-code
-  - name: my-agent
+  - name: claude-code       # built-in with a setting
+    link: copy
+  - name: my-agent          # custom target
     path: .my-agent/skills/
 ```
+
+The object form has `name`, `path` and `link`:
+
+- A **custom target** has a name that is not built in and requires `path`.
+- A **built-in name** needs no `path`. A `path` overrides the built-in
+  directory for this manifest.
+- `link: copy` requests copy materialization for this target (ADR-017).
 
 Target names within one list must be unique. A duplicate is a validation
 error.

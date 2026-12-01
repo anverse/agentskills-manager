@@ -10,17 +10,22 @@ For each skill, the effective target list is: the skill's own `targets:` if
 present, else the global `targets:`, else `[default]` (ADR-007). Each entry
 resolves to a `(name, directory)` pair:
 
-1. **Custom definition** (`name` + `path`) → its declared path. A custom
-   definition whose `name` matches a built-in codename **overrides** the
-   built-in for this manifest — the user knows their agent's actual layout
+1. **Object entry with `path`** → its declared path. An entry whose `name`
+   matches a built-in **overrides** the built-in path for this manifest — the user knows their agent's actual layout
    better than asm's registry; the override is visible in plan output.
-2. **String name** → looked up in the built-in registry.
+2. **String name, or object entry without `path`** → looked up in the
+   built-in registry.
    `docs/targets.md` is the **source of truth** for the registry;
    the Go table is generated from / checked against it, and `asm targets list`
    prints it.
 3. **Unknown name** → error at plan time (before any filesystem change),
    listing close matches and pointing at `asm targets list`. Plan time is
-   the earliest moment the full effective list exists.
+   the earliest moment the full effective list exists. An object entry with
+   an unknown name and no `path` gets the same error.
+
+Each target also resolves its materialization (ADR-017): `link: copy` on the
+entry, else the top-level `link`, else the machine default. CLI flags and
+`ASM_LINK` take precedence over both.
 
 Directories are project-relative (to the workdir, ADR-015), normalized with
 the platform's separators.
@@ -54,7 +59,7 @@ which target names collapsed into it:
 .agents/skills/          (default, cursor)
   + brainstorming        v6.1.1        install
   ~ tdd                  v1.0.2 → v1.1.0  update
-.claude/skills/          (claude-code)
+.claude/skills/          (claude-code — copy)
   + brainstorming        v6.1.1        install
 .my-agent/skills/        (my-agent — custom)
   + tdd                  v1.1.0        install
@@ -64,10 +69,14 @@ Summary: 4 to install, 1 to update, 0 to remove.
 
 The `(names…)` annotation is the de-duplication made visible: the user sees
 exactly which directory each target name resolves to, and that shared paths are
-written once. Overridden built-ins are marked (`claude-code — custom path`).
+written once. Overridden built-ins are marked (`claude-code — custom path`),
+and so are directories materialized by copy (`claude-code — copy`).
 
 ## Conflicts
 
+- **Different `link` for one directory** — two target names resolve to the
+  same directory but only one requests `link: copy`: error at plan time,
+  naming both entries. One directory has one materialization.
 - **Unmanaged entry in the way** — an existing non-asm entry occupies an
   installed name in a target directory: error, never overwrite (ADR-023).
 - **Same directory from global and per-skill lists** — fine; dedup applies
