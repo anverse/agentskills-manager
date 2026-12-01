@@ -46,7 +46,7 @@
         },
         "path": {
           "type": "string",
-          "description": "Resolved repo-relative path to the skill directory. Recorded even when the skill was found via convention search, so installs from the lockfile never re-run discovery."
+          "description": "Resolved repo-relative path to the skill directory. Recorded even when the skill was found via the 'skill' lookup by name, so installs from the lockfile never re-run discovery."
         },
         "sha": {
           "type": "string",
