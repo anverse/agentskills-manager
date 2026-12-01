@@ -7,11 +7,16 @@ This directory contains the specification for `agentskills-manager`. It is the a
 ```
 spec/
   readme.md          ← this file
+  goals.md           ← what asm is for and what it is not: start here
   decisions/         ← ADRs: one file per architectural decision
   concepts/          ← behavioral specs that span multiple commands/ADRs
   schema/            ← JSON Schemas for agentskills.yml and agentskills.lock
   milestones/        ← planned implementation milestones
 ```
+
+## Goals
+
+[Goals and non-goals](goals.md) fixes the purpose and scope of `asm`. Start there. Every decision below serves at least one goal and touches no non-goal.
 
 ## Milestones
 
