@@ -7,24 +7,26 @@
 > See [`spec/milestones/v0.1.md`](spec/milestones/v0.1.md) for the roadmap to the first production-ready release (v0.1.0).
 
 `agentskills-manager` (CLI: `asm`) is a package manager for [agentskills](https://agentskills.io).
-Like `npm`, `uv` or `cargo` for code dependencies, you declare the skills for your project in a single config.
-`agentskills-manager` pins them with a lockfile, and installs them reproducibly across machines and contributors.
-Everything is based on git. No central registry, no proprietary hosting, no vendor lock-in.
+Declare the skills your project uses in one file, point each one at a git repository and pin a version.
+`asm` installs exactly those files, verified by hash, on your laptop, on every teammate's machine, in CI and in cloud agent sandboxes.
 
-## Why a package manager?
+A git URL is all you need. Any forge, public or private. No registry, no account, no install scripts.
+Inspired by Go modules.
 
-The dominant workflow today is manual copy-paste: find a useful skill, drop it into `.agents/skills/`, commit, done.
-That works for one project once, but it breaks down as soon as you try to share skills across projects or keep them current:
+## What asm is for
 
-- **No declared dependencies.** Skills accumulate through ad-hoc copies with nothing declaring which skill came from where. Useful skills often migrate to personal scope (`~/.agents/skills/`) to work everywhere. It gets invisible to the team and undeclared in the project. A new contributor doesn't know what to copy or from where.
-- **Copies drift silently.** The same skill ends up copied independently into every project that needs it. Each copy evolves separately: an edit here, a tweak there, an outdated version elsewhere. There's no single source of truth, just a growing delta between files that started identical.
-- **Edits break the upstream link.** Copy a skill, tweak it to fit your project, and you lose the connection to its source. When the original gets a bug fix, there's no way to pull in just that change. Your edits are tangled with the original and untangling them is a manual diff exercise.
-- **Updates are absent or opaque.** Most copied skills sit unchanged forever. There's nothing to trigger an update. Just using CLIs without config file, updates are applied automatically, but silently: changes land without a diff and without a review step.
+`asm` does one thing: manage agent skills for a project, declaratively.
+It is built for two moments:
 
-`agentskills-manager` fixes all of them.
-One manifest declares your skills.
-One lockfile pins exact versions.
-One command (`asm install`) makes reality match the manifest.
+- **Daily development.** Add, upgrade and remove skills like any other dependency. Teammates get the same set with `asm install`.
+- **Provisioning.** A fresh dev box, CI runner, container or cloud agent sandbox gets its skills in one unattended step: `git clone … && asm install`.
+
+`asm` does not:
+
+- host, publish, rank or search skills. Find them anywhere and paste the git URL.
+- manage MCP servers, agent settings, rules or anything else that is not a skill.
+- run code from skills. Installing only writes files. Nothing is executed.
+- judge whether a skill is safe. You get exactly what you pinned. Review it like any other dependency.
 
 ## Installation
 
@@ -97,10 +99,18 @@ Install the skills:
 asm install
 ```
 
-`asm install` writes `agentskills.lock` pinning exact versions and content hashes. Commit both files to git.
+`asm install` also writes `agentskills.lock`.
+It records the exact commit and a content hash of every skill, so every later `asm install` produces the same files.
+Commit both files to git.
 
 By default, skills install to `.agents/skills/`, the cross-agent location read by agentskills-compatible tools.
-To target a specific agent like Claude Code (which reads `.claude/skills/`), see the next section.
+To target a specific agent like Claude Code (which reads `.claude/skills/`), see [Targeting agents](#targeting-agents).
+
+## Core ideas
+
+- **Any git URL works.** `source:` takes the URL you would pass to `git clone`: GitHub, GitLab, Codeberg or your own server, over HTTPS or SSH. `asm` uses your git, so private repositories work wherever `git clone` does.
+- **You choose the version.** Pin a tag with `version:` or a commit with `sha:`, or follow a `branch:`. Pin a tag or commit for skills you rely on.
+- **Nothing changes by surprise.** Skills only change when you edit `agentskills.yml` or run `asm upgrade`. Both show up as a diff of the lockfile, ready for review.
 
 ## Targeting agents
 
@@ -200,8 +210,10 @@ See [`spec/schema/v1.schema.json`](spec/schema/v1.schema.json) for the full `age
 
 ## Alternatives
 
-- [skills.sh](https://www.skills.sh/) ([GitHub](https://github.com/vercel-labs/skills))
-- [skillshare](https://skillshare.runkids.cc/) ([GitHub](https://github.com/runkids/skillshare))
+Other tools take different approaches. Pick what fits your workflow.
+
+- [skills.sh](https://www.skills.sh/) ([GitHub](https://github.com/vercel-labs/skills)): directory of agent skills with install leaderboards, plus the `npx skills` CLI.
+- [skillshare](https://skillshare.runkids.cc/) ([GitHub](https://github.com/runkids/skillshare)): syncs skills, agents, MCP servers, hooks and rules to AI coding tools from one source.
 
 ## License
 
