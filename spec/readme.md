@@ -53,6 +53,7 @@ Architectural decisions are recorded as ADRs in `spec/decisions/`. Ordered by wh
 | [ADR-021](decisions/ADR-021-git-urls-and-revisions.md) | Git Source URLs and Revision Selection | Accepted | 2026-07-19 |
 | [ADR-022](decisions/ADR-022-add-remove-cli.md) | `asm add` / `asm remove` Argument Grammar | Accepted | 2026-07-19 |
 | [ADR-023](decisions/ADR-023-install-ownership.md) | Installed-Entry Ownership and Reconciliation Safety | Accepted | 2026-07-19 |
+| [ADR-024](decisions/ADR-024-locked-install.md) | Locked Install | Proposed | 2026-12-01 |
 
 ## Concepts
 

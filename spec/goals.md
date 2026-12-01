@@ -40,7 +40,7 @@ it installed. asm stores and manages no credentials.
 serve a developer's daily workflow and the unattended setup of a fresh
 machine: CI runners, containers, cloud development boxes and agent sandboxes.
 asm never prompts on its own, produces deterministic output and reports its
-result through exit codes. (`concepts/cli-output.md`)
+result through exit codes. (`concepts/cli-output.md`, ADR-024)
 
 **G7. Cross-platform.** macOS, Linux and Windows are equal targets. (ADR-016)
 
