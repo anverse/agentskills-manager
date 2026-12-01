@@ -55,26 +55,41 @@ The tool goes directly to `path` (no search), installs the skill, and then **ver
 
 Use this when: you know the exact location AND want a guarantee the skill is the one you expect. Breaks loudly if upstream restructures or renames the skill — which is the correct behavior for a reproducibility tool.
 
-### The `name` field — local alias (orthogonal)
+### The `name` field — local alias (orthogonal, ships in v0.2)
 
 ```yaml
 - source: https://github.com/anthropics/skills
   skill: code-reviewer
-  name: reviewer        # installed locally as "reviewer"
+  name: reviewer        # installed and seen by agents as "reviewer"
 ```
 
-`name` is always optional. It controls only what the skill is called after installation. It has no effect on how the skill is found. It is independent of both `skill` and `path`.
+`name` is always optional. It renames the installed skill. It has no effect on how the skill is found and is independent of both `skill` and `path`.
+
+The alias sets two things, which must agree:
+
+- the entry name in each target directory (`.claude/skills/reviewer/`), and
+- the `name` field in the installed `SKILL.md` frontmatter.
+
+asm rewrites only the value of the frontmatter `name` (or adds the field if it is missing). Every other byte of the skill stays as published. References to the old name inside the skill's body stay unchanged. The rewritten copy is a derived store object (ADR-017).
+
+**Why the frontmatter must change too.** Agents identify a skill by its frontmatter `name`. Claude Code uses it as the command when it is set, the agentskills client guide keys skills by it, and Codex treats skills with the same `name` as duplicates. The agentskills specification also requires `name` to match the directory name, and clients warn on a mismatch. Renaming only the directory would therefore change nothing the agent shows, leave a collision in place, and add a warning.
+
+Prior art: `npx skills add --rename` (vercel-labs/skills) renames the folder and rewrites the frontmatter `name`. skillshare's `prefixed` naming rewrites it too, but only in copy mode, because its links point at the source. asm links to an immutable derived object, so the alias works in both link modes.
+
+Alternatives rejected: renaming only the directory (no effect, see above), and no alias at all (two skills with the same name could never be installed together).
+
+**v0.1 has no alias.** Two skills with the same name are a validation error (`concepts/install-targets.md`). The alias arrives in v0.2 as an optional key, without a breaking change.
 
 ## Summary
 
 | `skill` | `path` | `name` | Behavior |
 |---------|--------|--------|----------|
 | ✓ | — | — | Find the one SKILL.md named `skill` in the repo; use that name locally |
-| ✓ | — | ✓ | Find the one SKILL.md named `skill` in the repo; install as `name` |
+| ✓ | — | ✓ | Find the one SKILL.md named `skill` in the repo; install as `name` (v0.2) |
 | — | ✓ | — | Direct path; use frontmatter name locally |
-| — | ✓ | ✓ | Direct path; install as `name` |
+| — | ✓ | ✓ | Direct path; install as `name` (v0.2) |
 | ✓ | ✓ | — | Direct path + verify frontmatter name matches `skill`; use frontmatter name locally |
-| ✓ | ✓ | ✓ | Direct path + verify frontmatter name matches `skill`; install as `name` |
+| ✓ | ✓ | ✓ | Direct path + verify frontmatter name matches `skill`; install as `name` (v0.2) |
 | — | — | any | **Invalid** — at least one of `skill` or `path` required |
 
 ## Rationale
@@ -108,10 +123,9 @@ Local skills have no remote. The user is already on the filesystem and knows exa
 
 ```yaml
 - path: ../my-skills-repo/skills/code-reviewer   # direct, no search
-  name: reviewer                                  # optional local alias
 ```
 
-The `skill` field does not exist on `localSkill`. Adding discovery within a local path would be unnecessary complexity — if the path is wrong, it's immediately visible on the local filesystem.
+The `skill` field does not exist on `localSkill`. Neither does `name`: a local skill is linked directly to its source directory (ADR-017), so asm cannot rewrite its frontmatter without breaking the live development loop. The developer owns that source and renames the skill there. Adding discovery within a local path would be unnecessary complexity — if the path is wrong, it's immediately visible on the local filesystem.
 
 ## Discovery scope
 

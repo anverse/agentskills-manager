@@ -23,6 +23,7 @@ spec/
 | Milestone | Scope |
 |-----------|-------|
 | [v0.1](milestones/v0.1.md) | Release train v0.0.1 → v0.1.0: full ADR-013 command surface, first production-ready release |
+| [v0.2](milestones/v0.2.md) | Local alias that renames a skill for agents (`name:` with frontmatter rewrite) |
 
 ## Decisions
 

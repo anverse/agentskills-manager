@@ -85,8 +85,8 @@ An entry `<dir>/<name>` in an agent skills directory is **managed** when:
    (`~/.cache/agentskills/store/…`, ADR-017), **or** to the source path of a
    local skill declared in the current manifest or present in the lockfile; or
 2. It is a **real directory** (copy mode) whose ADR-018 tree hash equals the
-   `content` of a current lockfile entry **or** matches an object present in
-   the store (covering copies of previously-locked versions — the store keeps
+   `content` of a current lockfile entry, the derived hash of an aliased entry
+   (ADR-017 §4), **or** matches an object present in the store (covering copies of previously-locked versions — the store keeps
    old objects, no GC in v0.1).
 
 Everything else is **unmanaged** and inviolable:

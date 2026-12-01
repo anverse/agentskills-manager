@@ -47,7 +47,9 @@ The installed name (alias or upstream name, ADR-014) is the entry name in
 agent directories, the lockfile key (ADR-019), and the `remove`/`upgrade`
 identifier (ADR-022). Therefore: **two manifest skills may not share an
 installed name** — even if their target lists are disjoint. Checked by
-`asm validate`; error suggests `name:` aliasing. Global uniqueness (rather
+`asm validate`; the error names both sources. In v0.1 there is no alias, so
+the user keeps one of the two skills. From v0.2 the error suggests a `name:`
+alias (ADR-014). Global uniqueness (rather
 than per-directory) keeps the identifier unambiguous everywhere it is used.
 
 ## Plan output shows the mapping

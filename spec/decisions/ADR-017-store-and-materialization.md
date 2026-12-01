@@ -36,13 +36,11 @@ A single per-user store holds the one real copy of every resolved skill.
 - **Layout:** `store/sha256-<hex>/<skill-name>/`
   - `sha256-<hex>` is the ADR-009 content hash — the store key and authority on
     identity.
-  - `<skill-name>` is the skill's **upstream name** (ADR-014: SKILL.md
-    frontmatter `name:`, else its directory name) — content-intrinsic, so it lives inside the hashed tree and every consumer of
-    that hash derives the identical leaf. It is deliberately **not** the ADR-014
-    `name:` alias: the alias is per-project, the store is global, so letting the
-    alias name a store path would let one project's rename fork the store for
-    everyone. The alias names only the *agent-directory entry* (§2), never the
-    store leaf.
+  - `<skill-name>` is the skill's name as stored in that object's `SKILL.md`
+    (ADR-014: frontmatter `name:`, else its directory name) —
+    content-intrinsic, so it lives inside the hashed tree and every consumer
+    of that hash derives the identical leaf. For an upstream object that is
+    the upstream name; for a derived object (§4) it is the alias.
 - **Immutable.** Written once via staging → verify (computed hash MUST equal the
   lockfile `content`) → atomic rename into place. Read-only thereafter. A
   mismatch aborts (poisoned source or rewritten tag).
@@ -70,12 +68,12 @@ source directory).
 
 - **The target directory is always a real directory.** `.claude/skills/`,
   `.agents/skills/`, etc. are created as ordinary directories.
-- **Only the per-skill entry is a link.** `.claude/skills/<alias>` →
-  `store/sha256-…/<skill-name>/`, where `<alias>` is the ADR-014 `name:` alias
-  (or the upstream frontmatter name if no alias is set) and `<skill-name>` is
-  the content-intrinsic store leaf (§1). The per-project alias lives only on the
-  left, in the agent directory; the global store path on the right never sees
-  it.
+- **Only the per-skill entry is a link.** `.claude/skills/<installed-name>` →
+  `store/sha256-…/<installed-name>/`. Without an alias, the installed name is
+  the upstream name and the link points at the upstream object. With an
+  ADR-014 `name:` alias, it points at the derived object (§4), whose leaf and
+  frontmatter both carry the alias. Entry name, store leaf and frontmatter
+  `name` always agree, as the agentskills specification requires.
 - **Never symlink the skills root itself.** Claude Code's discovery glob
   (`skills/**/SKILL.md`) does not descend into a *symlinked parent directory* —
   a documented, repeatedly-regressed breakage. Per-skill symlinks, by contrast,
@@ -138,6 +136,27 @@ env, and the manifest `link: copy` (global and per target). That covers the
 machine case (Windows), the run/deployment case (CI, Docker) and the
 declarative project case. The deferred machine-local layer slots in without a
 breaking change.
+
+### 4. Derived objects for aliased skills (v0.2)
+
+A skill with an ADR-014 `name:` alias needs its frontmatter `name` rewritten,
+but store objects are immutable and shared. The alias therefore produces a
+**derived object**:
+
+1. Admit the upstream object as usual (verified against the lockfile
+   `content`).
+2. Copy it to staging and rewrite only the value of the frontmatter `name:` in
+   `SKILL.md` to the alias (or add the field if it is missing). All other
+   bytes stay identical.
+3. Hash the result with the ADR-018 algorithm and admit it as
+   `store/sha256-<derived>/<alias>/`, immutable like any object.
+
+Target directory entries point at the derived object, by symlink or copy.
+The derivation is a pure function of the upstream content and the alias, so
+every machine produces the same bytes and the same hash. The lockfile does
+not record the derived hash (ADR-019). Two projects with the same alias for
+the same skill share one derived object, and the upstream object is never
+modified.
 
 ## Deferred
 

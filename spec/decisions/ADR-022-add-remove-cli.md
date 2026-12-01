@@ -30,7 +30,7 @@ asm add --path <local-dir> [flags]
 | positional | `source:` | Any ADR-021 URL form; presence ⇒ git skill |
 | `--skill` | `skill:` | Convention search / identity verification (ADR-014) |
 | `--path` | `path:` | Repo-relative (git) or filesystem path (local) |
-| `--name` | `name:` | Local alias |
+| `--name` | `name:` | Local alias, git skills only (ADR-014, v0.2) |
 | `--tag` | `tag:` | Exact tag; exclusive with `--sha`/`--branch` (ADR-021) |
 | `--sha` | `sha:` | Exact commit |
 | `--branch` | `branch:` | Branch to track |
@@ -49,7 +49,7 @@ selector exclusivity and ADR-014 "at least one of `--skill`/`--path`" for git
 sources), resolve the skill, **append the entry to the manifest**, update the
 lockfile, install. If resolution fails, the manifest is not touched. Adding a
 skill whose installed name already exists in the manifest is an error
-(`remove` it first or use `--name`).
+(`remove` it first, or from v0.2 use `--name`).
 
 Manifest edits preserve the user's file: comments, ordering, and formatting of
 existing entries are retained (YAML round-tripping via node-level editing);

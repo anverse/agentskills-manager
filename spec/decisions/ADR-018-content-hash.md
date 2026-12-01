@@ -90,5 +90,7 @@ should avoid non-ASCII filenames (edge case, documented not engineered).
   interpreters anyway).
 - Upstream repos whose skills contain symlinks are not installable; the error
   says which file and why.
+- Derived objects for aliased skills (ADR-017 §4) are hashed with the same
+  algorithm. Their hash is computed locally, never recorded.
 - The store verification step in ADR-017 (computed hash == lock `content`) is
   now fully specified.

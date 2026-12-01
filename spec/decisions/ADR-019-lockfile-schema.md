@@ -52,12 +52,18 @@ key, there is no separate `name`/alias field inside an entry — storing it twic
 would let the two disagree. (`skill` is different: it is the *upstream*
 frontmatter name / store leaf, not the local alias.)
 
+**`content` is always the upstream hash.** For an aliased skill (v0.2), the
+installed bytes differ from upstream in the frontmatter `name` only (ADR-014,
+ADR-017 §4). The lockfile records the upstream hash, which verifies the fetch.
+The derived hash is a pure function of `content` and the alias, so asm
+recomputes it instead of storing it.
+
 **Renames need no special handling.** Changing `name:` in the manifest changes
 the map key, so reconciliation sees the old key as orphaned and the new key as
-missing: it unlinks the old agent-dir entry and links the new one. Both are
-cheap because `content` is unchanged — the store object is reused, nothing is
-re-fetched or re-hashed; only the per-skill link/copy is repointed. There is no
-need to detect "this is a rename" as distinct from a remove-plus-add.
+missing: it unlinks the old target-dir entry and links the new one. Nothing is
+re-fetched: the upstream object is reused and only a new derived object is
+written locally. There is no need to detect "this is a rename" as distinct from
+a remove-plus-add.
 
 ### Fields
 

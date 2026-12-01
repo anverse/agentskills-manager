@@ -103,7 +103,7 @@
       "properties": {
         "name": {
           "type": "string",
-          "description": "Local alias for the installed skill. Defaults to the 'name' field in the skill's SKILL.md frontmatter."
+          "description": "Local alias for the installed skill. Renames the target directory entry and rewrites the SKILL.md frontmatter 'name', so agents see the alias. Defaults to the skill's upstream name. Supported from asm v0.2; v0.1 rejects it. See ADR-014."
         },
         "source": {
           "type": "string",
@@ -151,14 +151,10 @@
     },
     "localSkill": {
       "type": "object",
-      "description": "A skill sourced from a local filesystem path. Useful during skill development before a skill is published to a remote repo. Unlike gitSkill, there is no remote to navigate — path points directly to the skill directory.",
+      "description": "A skill sourced from a local filesystem path. Useful during skill development before a skill is published to a remote repo. Unlike gitSkill, there is no remote to navigate — path points directly to the skill directory. There is no 'name' alias: rename a local skill at its source (ADR-014).",
       "required": ["path"],
       "additionalProperties": false,
       "properties": {
-        "name": {
-          "type": "string",
-          "description": "Local alias for the installed skill. Defaults to the 'name' field in the skill's SKILL.md frontmatter."
-        },
         "path": {
           "type": "string",
           "description": "Local filesystem path to the skill directory (relative to the project root or absolute).",

@@ -57,7 +57,9 @@ amends this document.
 - **Anything that is not an agentskill.** asm does not manage MCP servers,
   agent settings, rules, prompts, hooks or plugins.
 - **Authoring or modifying skills.** asm installs skills as published.
-  Changes belong upstream or in a fork. (ADR-011)
+  Changes belong upstream or in a fork. (ADR-011) The one exception is the
+  local alias: it rewrites the frontmatter `name` and nothing else, so agents
+  see the name the project chose. (ADR-014)
 - **Judging skill content.** asm guarantees that the installed skill is
   exactly what was pinned. It does not decide whether that content is safe or
   good. Reviewing a skill before pinning it is the user's responsibility, as
