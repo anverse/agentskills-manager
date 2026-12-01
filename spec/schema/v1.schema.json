@@ -107,11 +107,12 @@
         },
         "source": {
           "type": "string",
-          "description": "Git repository URL. Accepts https://, ssh:// URLs, and scp-style git@host:path (what forges produce for SSH clones). A scheme is required for https — bare 'github.com/owner/repo' is rejected. See ADR-021.",
+          "description": "Git repository URL. Accepts https://, ssh:// URLs, scp-style git@host:path (what forges produce for SSH clones), and file:// URLs for local repositories. A scheme is required for https — bare 'github.com/owner/repo' is rejected. See ADR-021.",
           "examples": [
             "https://github.com/anthropics/skills",
             "ssh://git@github.com/obra/superpowers",
-            "git@github.com:obra/superpowers"
+            "git@github.com:obra/superpowers",
+            "file:///srv/mirrors/superpowers.git"
           ]
         },
         "skill": {

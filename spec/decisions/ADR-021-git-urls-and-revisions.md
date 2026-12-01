@@ -21,15 +21,27 @@ Two underspecified corners of git sources:
 
 ### Accepted URL forms
 
-`source:` accepts exactly three forms:
+`source:` accepts exactly four forms:
 
 | Form | Example |
 |------|---------|
 | HTTPS | `https://github.com/obra/superpowers` |
 | SSH URL | `ssh://git@github.com/obra/superpowers` |
 | scp-style SSH | `git@github.com:obra/superpowers` |
+| Local repository | `file:///srv/mirrors/superpowers.git` |
 
-- A trailing `.git` is accepted and ignored in all forms.
+- A trailing `.git` is accepted in all forms. For remote forms it makes no
+  difference.
+- `file://` takes an absolute path to a git repository on this machine. It is
+  a full git source: tags, branches and SHAs are pinned and hashed like any
+  remote. It serves offline tests (fixture repositories without network) and
+  local or air-gapped mirrors. The URL is recorded verbatim, so a lockfile
+  with a `file://` source is only reproducible where that path exists. For
+  developing a skill in place, without pinning, the local `path:` type
+  (ADR-002) remains the tool.
+- Bare local paths (`/srv/repo`, `./repo`) are rejected in `source:`. A path
+  without `source` is the local skill type (ADR-002), so allowing it here too
+  would make one spelling mean two things.
 - scp-style is included because it is **what every forge's clipboard
   produces** for SSH — "copy the link and paste it, same as `git clone`" is
   the intended UX. Detection is unambiguous: contains `@` and `:` but no
@@ -44,8 +56,8 @@ ever arrives, it arrives there, designed as one coherent surface rather than
 leaking in piecemeal. Until then: one rule, no inference, verbatim URLs in the
 lockfile.
 
-This amends ADR-002 (which named only `ssh://git@…`) and fixes the schema and
-example configs.
+This amends ADR-002 (which named only `https://` and `ssh://git@…`) and fixes
+the schema and example configs.
 
 ### Revision selectors: mutually exclusive
 
@@ -103,7 +115,7 @@ error.
 
 - Schema change: `gitSkill` gains `not`-constraints so validation catches
   selector conflicts at parse time, not install time; `source` examples show
-  all three accepted forms; the `tag` example shows an exact tag.
+  all four accepted forms; the `tag` example shows an exact tag.
 - The readme's scheme-less examples are corrected to full URLs.
 - ADR-002 gets an amendment note pointing here.
 - If ADR-006 shorthand lands later, scheme-less sources can become valid there

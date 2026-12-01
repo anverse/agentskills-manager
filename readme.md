@@ -222,7 +222,7 @@ If you're fine with the default `.agents/skills/` location and your agent reads 
 
 See [`spec/schema/v1.schema.json`](spec/schema/v1.schema.json) for the full `agentskills.yml` schema (JSON Schema 2020-12). Key points:
 
-- `source` supports `https://` and `ssh://` URLs as well as scp-style `git@host:path` (git); use a local `path:` (without `source`) for development. The scheme is required — bare `github.com/owner/repo` is not accepted
+- `source` supports `https://` and `ssh://` URLs as well as scp-style `git@host:path` and `file://` for local repositories (git); use a local `path:` (without `source`) for development. The scheme is required — bare `github.com/owner/repo` is not accepted
 - `tag` pins an exact git tag (e.g. `v1.1.0`); use `sha:` to pin an exact commit, or `branch:` to track a branch — the three are mutually exclusive
 - `targets` at the root sets the default install targets; per-skill `targets:` overrides it entirely
 - `skill` finds the one `SKILL.md` in the repository with that name; `path` points at a skill directory explicitly; set both to verify the name at that path
