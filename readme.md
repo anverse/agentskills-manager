@@ -198,6 +198,11 @@ See [`spec/schema/v1.schema.json`](spec/schema/v1.schema.json) for the full `age
 - `agents` at the root sets the default install targets; per-skill `agents:` overrides it entirely
 - `lockfile:` optionally sets a custom lockfile path (defaults to `agentskills.lock` next to the config)
 
+## Alternatives
+
+- [skills.sh](https://www.skills.sh/) ([GitHub](https://github.com/vercel-labs/skills))
+- [skillshare](https://skillshare.runkids.cc/) ([GitHub](https://github.com/runkids/skillshare))
+
 ## License
 
 Apache 2.0
