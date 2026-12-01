@@ -15,7 +15,8 @@ complete, the implementation is not. The root `readme.md` describes the
 
 ## Source of truth, in order
 
-1. **`spec/`** — the authoritative design. `spec/decisions/` holds one ADR per
+1. **`spec/`** — the authoritative design. `spec/goals.md` fixes what asm is
+   for and what it will never do. `spec/decisions/` holds one ADR per
    architectural decision; `spec/schema/v1.schema.json` is the machine-readable
    config schema; `spec/milestones/` holds the implementation roadmap.
 2. **`readme.md`** — canonical user-facing documentation.
@@ -79,6 +80,8 @@ More detail (release process, smoke tests, running without installing):
 
 ## Design philosophy (recurring themes in ADRs)
 
+- Scope is fixed in `spec/goals.md`. A feature must serve a goal there and
+  touch no non-goal. Anything outside needs an ADR that amends it first.
 - npm-style package manager mental model: `install`, `add`, `remove`,
   `upgrade` — not Terraform-style `plan`/`apply` (ADR-013).
 - "No magic": resolution rules must be short enough to state in one sentence;
