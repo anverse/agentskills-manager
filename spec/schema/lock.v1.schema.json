@@ -42,7 +42,7 @@
         },
         "skill": {
           "type": "string",
-          "description": "Upstream SKILL.md frontmatter 'name'. Also the store leaf directory (ADR-017)."
+          "description": "Upstream skill name: SKILL.md frontmatter 'name', or the directory name if it is missing (ADR-014). Also the store leaf directory (ADR-017)."
         },
         "path": {
           "type": "string",
@@ -86,7 +86,7 @@
         },
         "skill": {
           "type": "string",
-          "description": "Upstream SKILL.md frontmatter 'name'."
+          "description": "Upstream skill name: SKILL.md frontmatter 'name', or the directory name if it is missing (ADR-014)."
         },
         "content": {
           "type": "string",

@@ -66,7 +66,7 @@ Common:
 | Field | Meaning |
 |-------|---------|
 | `type` | `"git"` or `"local"` — self-describing entries (ADR-014) |
-| `skill` | Upstream `SKILL.md` frontmatter `name:` — the store leaf (ADR-017) |
+| `skill` | Upstream skill name (ADR-014: frontmatter `name:`, else directory name) — the store leaf (ADR-017) |
 | `content` | ADR-018 tree hash, `sha256-<hex>` |
 
 Git entries additionally:

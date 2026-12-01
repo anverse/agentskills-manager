@@ -36,8 +36,8 @@ A single per-user store holds the one real copy of every resolved skill.
 - **Layout:** `store/sha256-<hex>/<skill-name>/`
   - `sha256-<hex>` is the ADR-009 content hash — the store key and authority on
     identity.
-  - `<skill-name>` is the skill's **upstream SKILL.md frontmatter `name:`** —
-    content-intrinsic, so it lives inside the hashed tree and every consumer of
+  - `<skill-name>` is the skill's **upstream name** (ADR-014: SKILL.md
+    frontmatter `name:`, else its directory name) — content-intrinsic, so it lives inside the hashed tree and every consumer of
     that hash derives the identical leaf. It is deliberately **not** the ADR-014
     `name:` alias: the alias is per-project, the store is global, so letting the
     alias name a store path would let one project's rename fork the store for

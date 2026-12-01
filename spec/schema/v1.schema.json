@@ -116,7 +116,7 @@
         },
         "skill": {
           "type": "string",
-          "description": "Skill name to install. The tool searches for a SKILL.md with a matching 'name' frontmatter field, first in skills/<skill>/, then in the repo root. When combined with 'path', no search is performed — the tool goes directly to 'path' and verifies the frontmatter name matches.",
+          "description": "Skill name to install. asm uses the one SKILL.md in the repository whose frontmatter 'name' (or directory name, if 'name' is missing) equals this value. No match or several matches is an error; set 'path' to pick one. When combined with 'path', no search is performed — the tool goes directly to 'path' and verifies the name matches. See ADR-014.",
           "examples": ["code-reviewer", "brainstorming"]
         },
         "path": {

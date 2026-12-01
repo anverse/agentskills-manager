@@ -5,31 +5,32 @@
 
 ## Context
 
-A skill entry in `agentskills.yml` must tell the tool which skill to install from a remote git repository. Repos have different layouts: some put skills in `skills/`, some in the repo root, some in custom subdirectories. Two candidate fields emerged:
+A skill entry in `agentskills.yml` must tell the tool which skill to install from a remote git repository. asm works with any git repository, and repos have different layouts: a single skill at the root, a `skills/` directory, plugin marketplaces (`plugins/<plugin>/skills/<skill>/`), curated subsets (`skills/.curated/<skill>/`) or anything else. The agentskills specification defines what is inside a skill directory, not where skill directories live in a repository. Two candidate fields emerged:
 
-- `skill` — a semantic name that the tool resolves by searching well-known directories
+- `skill` — the skill's name, which the tool looks up in the repository
 - `path` — an explicit path to the skill directory within the repo
 
-The tool's stated philosophy is "no magic, everything clearly lined out." Name-based discovery feels implicit; path-based resolution is explicit but verbose for the common case. The question is how these two fields relate to each other.
+The tool's stated philosophy is "no magic, everything clearly lined out." The question is how these two fields relate to each other, and how a name is found without guessing.
 
 ## Decision
 
 Both `skill` and `path` are valid. At least one must be present. They have distinct semantics and can be combined:
 
-### `skill` only — convention-based resolution
+### `skill` only — lookup by name
 
 ```yaml
 - source: https://github.com/anthropics/skills
   skill: code-reviewer
 ```
 
-The tool searches for a `SKILL.md` with `name: code-reviewer` in the frontmatter, looking in:
-1. `skills/code-reviewer/`
-2. The repo root
+The rule in one sentence: **asm uses the one `SKILL.md` in the repository whose name is `skill`.**
 
-First match wins. If not found, the tool errors with a clear message listing where it looked.
+- **Candidates** are all files named exactly `SKILL.md` in the tree of the resolved commit, at any depth, including the root and dot-directories.
+- **A skill's name** is the `name` field of its frontmatter. The agentskills specification requires that field and requires it to match the parent directory name. If a `SKILL.md` has no `name`, its name is its directory name, and asm warns. For a `SKILL.md` at the repository root, the directory name is the last path segment of the `source` URL without `.git`.
+- **No match** is an error. It names the repository and commit.
+- **More than one match** is an error. It lists every matching path and suggests setting `path:`.
 
-This covers the 90% case: repos that follow the agentskills convention. It is not "magic" — the search order is short, fixed, and documented here. Users can memorize it in one sentence: *"looks in `skills/<name>/`, then root."*
+The search runs only when a skill is resolved: on `asm add`, on `asm upgrade` and on an install without a lockfile entry. The lockfile records the resolved `path` (ADR-019), so an install from the lockfile never searches. A later upstream change cannot silently move a locked skill.
 
 ### `path` only — explicit, zero search
 
@@ -38,9 +39,9 @@ This covers the 90% case: repos that follow the agentskills convention. It is no
   path: tools/reviewer
 ```
 
-The tool goes directly to `tools/reviewer/` and installs the `SKILL.md` it finds there. No search. The installed skill's local name comes from the `name:` field in that SKILL.md's frontmatter (unless overridden with `name:`, see below).
+The tool goes directly to `tools/reviewer/` and installs the `SKILL.md` it finds there. No search. The installed skill's local name is the skill's name as defined above (unless overridden with `name:`, see below).
 
-Use this when: the repo has a non-standard layout, the user wants full explicitness, or to satisfy the "no magic" preference.
+Use this when: the name occurs more than once in the repository, or the user wants full explicitness.
 
 ### `skill` + `path` — explicit with identity verification
 
@@ -68,8 +69,8 @@ Use this when: you know the exact location AND want a guarantee the skill is the
 
 | `skill` | `path` | `name` | Behavior |
 |---------|--------|--------|----------|
-| ✓ | — | — | Search `skills/<skill>/` then root; use frontmatter name locally |
-| ✓ | — | ✓ | Search `skills/<skill>/` then root; install as `name` |
+| ✓ | — | — | Find the one SKILL.md named `skill` in the repo; use that name locally |
+| ✓ | — | ✓ | Find the one SKILL.md named `skill` in the repo; install as `name` |
 | — | ✓ | — | Direct path; use frontmatter name locally |
 | — | ✓ | ✓ | Direct path; install as `name` |
 | ✓ | ✓ | — | Direct path + verify frontmatter name matches `skill`; use frontmatter name locally |
@@ -78,9 +79,11 @@ Use this when: you know the exact location AND want a guarantee the skill is the
 
 ## Rationale
 
-**Why not path-only?** Forces every user to spell out `skills/code-reviewer` instead of `code-reviewer`. Punishes the 90% case for the sake of the 10%.
+**Why not path-only?** Forces every user to find and spell out `skills/code-reviewer` instead of `code-reviewer`. The name is what users know from the skill.
 
-**Why not skill-only (discovery)?** Conflicts with the "no magic" philosophy for users who want full explicitness. Also doesn't handle repos with non-standard layouts.
+**Why not skill-only?** A name can occur twice in one repository, for example a skill and a vendored copy of it. Users then need a way to point at one of them.
+
+**Why a lookup by name, not by location?** The name is the skill's identity in the agentskills specification. Looking it up anywhere in the repository works with every layout, and it is still deterministic: one commit has one answer, or an error. Location-based rules have to guess where skills live and miss real layouts. Cargo resolves git dependencies the same way: it finds the package with the requested name anywhere in the repository.
 
 **Why allow both together?** It's the "strict mode" — I know where it is AND I want a loud error if upstream surprises me. Useful for teams with high reproducibility requirements. Adding it costs nothing in the schema and avoids a "how do I pin more strictly?" FAQ.
 
@@ -110,14 +113,13 @@ Local skills have no remote. The user is already on the filesystem and knows exa
 
 The `skill` field does not exist on `localSkill`. Adding discovery within a local path would be unnecessary complexity — if the path is wrong, it's immediately visible on the local filesystem.
 
-## Discovery scope (v0.1.0)
+## Discovery scope
 
-Search is intentionally limited to two locations:
-1. `skills/<skill>/`
-2. Repo root (`./`)
+The lookup covers the whole repository, with no excluded directories and no configuration. Alternatives considered:
 
-The [vercel-labs/skills CLI](https://github.com/vercel-labs/skills#skill-discovery) uses a much broader search — it walks `skills/`, `skills/.curated/`, `skills/.experimental/`, all known agent directories, and more. That breadth makes sense for an interactive imperative tool, but for a declarative config it adds unpredictability: the same `skill: code-reviewer` entry could resolve differently depending on what directories happen to exist in the repo.
+- **Fixed locations** (an earlier version of this ADR: `skills/<skill>/`, then the root). Short to state, but it misses common layouts such as plugin marketplaces and `skills/.curated/`. Every such skill would need `path:`.
+- **Broad location lists** ([vercel-labs/skills](https://github.com/vercel-labs/skills#skill-discovery) walks `skills/`, `skills/.curated/`, known agent directories and more). The list grows with the ecosystem, and users have to know it to predict a result.
+- **Matching directory names** (skillshare matches the directory basename when a subpath does not exist). It ignores the name the agent actually reads, and the frontmatter can disagree with the directory.
+- **Excluding directories** such as `.claude/` or `.agents/` to skip vendored copies. Every exclusion is a rule users must know. A duplicate is reported instead, and `path:` resolves it.
 
-`asm` deliberately limits discovery to two locations to keep the resolution rule short enough to remember without consulting the docs. Users who need to reach a skill outside these two locations have `path:` as an explicit escape hatch — no further discovery breadth is needed.
-
-This is not configurable in v0.1.0. Expanding the search scope is deferred until there is a real use case that can't be served by `path:`.
+Cost: listing the tree of one commit and reading the frontmatter of each `SKILL.md`. Both are cheap git operations, and they run only when resolving.

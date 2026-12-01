@@ -109,6 +109,7 @@ To install for a specific agent like Claude Code (which reads `.claude/skills/`)
 ## Core ideas
 
 - **Any git URL works.** `source:` takes the URL you would pass to `git clone`: GitHub, GitLab, Codeberg or your own server, over HTTPS or SSH. `asm` uses your git, so private repositories work wherever `git clone` does.
+- **Skills can live anywhere in the repository.** `skill:` names the skill, and `asm` finds the one `SKILL.md` with that name, at the root, in `skills/` or deeper. If the name occurs twice, point at one with `path:`.
 - **You choose the version.** Pin a tag with `version:` or a commit with `sha:`, or follow a `branch:`. Pin a tag or commit for skills you rely on.
 - **Nothing changes by surprise.** Skills only change when you edit `agentskills.yml` or run `asm upgrade`. Both show up as a diff of the lockfile, ready for review.
 
@@ -224,6 +225,7 @@ See [`spec/schema/v1.schema.json`](spec/schema/v1.schema.json) for the full `age
 - `source` supports `https://` and `ssh://` URLs as well as scp-style `git@host:path` (git); use a local `path:` (without `source`) for development. The scheme is required — bare `github.com/owner/repo` is not accepted
 - `version` pins an exact tag (e.g. `v1.1.0`); use `sha:` to pin an exact commit, or `branch:` to track a branch — the three are mutually exclusive (semver constraints like `^2.0.0` are planned, not yet supported)
 - `targets` at the root sets the default install targets; per-skill `targets:` overrides it entirely
+- `skill` finds the one `SKILL.md` in the repository with that name; `path` points at a skill directory explicitly; set both to verify the name at that path
 - `link: copy` (top level or on a target) installs real copies instead of symlinks
 - `lockfile:` optionally sets a custom lockfile path (defaults to `agentskills.lock` next to the config)
 

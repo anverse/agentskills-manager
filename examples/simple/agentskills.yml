@@ -13,7 +13,7 @@ targets:         # directories the skills are installed into. If no targets are 
 skills:
 
   - source: https://github.com/obra/superpowers # source repository to find the skill
-    skill: brainstorming # skill name or path to the skill. will first search in the skills dir, if not present, in the repo root. otherwise not found.
+    skill: brainstorming # skill name. asm uses the one SKILL.md in the repo with this name, wherever it is. set path: if the name occurs twice.
     # no name specified, will use skill name
     # no targets specified, will use the global targets
     # no sha specified, will use latest
