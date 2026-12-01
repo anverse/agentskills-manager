@@ -30,6 +30,10 @@ The exact information a shorthand string needs to encode is not yet clear — it
 
 The ergonomics cost of longform is low: YAML is readable, and most projects will declare a small number of skills. Shorthand saves keystrokes but adds parser complexity and documentation surface.
 
+## Constraint for a future design
+
+A shorthand must not guess where the repository URL ends and the path inside the repository begins. GitLab allows nested groups (`gitlab.com/group/subgroup/repo`), and self-hosted forges use any path depth, so a rule like "the first two segments are owner and repo" breaks on them. skillshare uses rules per forge and still needs an extra `//` separator for SSH URLs. asm supports any git host (goal G2), so the boundary must be explicit in the syntax.
+
 ## When to revisit
 
 Once:
