@@ -6,7 +6,7 @@
 ## Context
 
 ADR-013 names `asm add <skill>` and `asm remove <skill>` but never defines
-what `<skill>` is on the command line, how version/agents/path are expressed
+what `<skill>` is on the command line, how version/targets/path are expressed
 when adding, or what identifies a skill for removal.
 
 ## Decision
@@ -34,14 +34,14 @@ asm add --path <local-dir> [flags]
 | `--version` | `version:` | Exact tag; exclusive with `--sha`/`--branch` (ADR-021) |
 | `--sha` | `sha:` | Exact commit |
 | `--branch` | `branch:` | Branch to track |
-| `--agents` | `agents:` | Comma-separated or repeated; per-skill override (ADR-007) |
+| `--targets` | `targets:` | Comma-separated or repeated; per-skill override (ADR-007) |
 
 Examples:
 
 ```bash
 asm add https://github.com/obra/superpowers --skill brainstorming --version v6.1.1
-asm add git@github.com:anthropics/skills --skill code-reviewer --name reviewer --agents claude-code
-asm add --path ../my-skills/tdd --agents default,claude-code
+asm add git@github.com:anthropics/skills --skill code-reviewer --name reviewer --targets claude-code
+asm add --path ../my-skills/tdd --targets default,claude-code
 ```
 
 Behavior: validate flags (same rules as `asm validate`, including ADR-021
@@ -70,7 +70,7 @@ One identifier everywhere; it is unique per manifest by construction
 names error and list the installed names from the manifest.
 
 Behavior: drop the manifest entry, drop the lockfile entry, unlink the
-per-skill entry from every targeted agent dir (ADR-013/017; the store object
+per-skill entry from every target dir (ADR-013/017; the store object
 stays).
 
 ## Rationale
@@ -84,7 +84,7 @@ stays).
   documents the manifest, and anything expressible in the manifest is
   expressible on the CLI (no capability gap that forces hand-editing).
 - **Removal by installed name** matches user intent ("remove the thing called
-  `reviewer` in my agents dir") and avoids URL-matching ambiguity when one
+  `reviewer` in my skills dir") and avoids URL-matching ambiguity when one
   repo provides several skills.
 
 ## Consequences

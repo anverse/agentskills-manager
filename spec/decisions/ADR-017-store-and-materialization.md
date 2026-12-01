@@ -9,7 +9,7 @@ Skills are installed into one or more agent directories (`.claude/skills/`,
 `.agents/skills/`, `.cursor/skills/`, …). ADR-016 decided "symlink on Unix, copy
 on Windows" — but it never defined **what the symlink points at**. There is no
 named "real copy" of a skill anywhere in the spec. The moment a skill targets
-several agents (ADR-007), or the same skill is used across several projects,
+several targets (ADR-007), or the same skill is used across several projects,
 that gap forces a choice: duplicate the skill into every agent directory, or
 give it a single home that the agent directories reference.
 
@@ -64,11 +64,11 @@ having to know which agents do it.
 
 ### 2. Materialization
 
-For each `(skill, agent)` pair, the skill is materialized into the agent's
-skills directory as a reference to its store path (or, for local skills, to the
+For each `(skill, target)` pair, the skill is materialized into the target
+directory as a reference to its store path (or, for local skills, to the
 source directory).
 
-- **The agent's skills root is always a real directory.** `.claude/skills/`,
+- **The target directory is always a real directory.** `.claude/skills/`,
   `.agents/skills/`, etc. are created as ordinary directories.
 - **Only the per-skill entry is a link.** `.claude/skills/<alias>` →
   `store/sha256-…/<skill-name>/`, where `<alias>` is the ADR-014 `name:` alias
@@ -132,7 +132,7 @@ breaking change.
   version is transient, and asm is not an agent-bug tracker. If per-agent
   control is ever needed, it belongs in **user config** — the user knows which
   agents and versions they run — not in a judgment baked into asm's built-in
-  agent registry. The ADR-007 agent-definition shape can carry such a field
+  target registry. The ADR-007 target-definition shape can carry such a field
   later if demand appears.
 - **Project manifest key** for self-contained/copy installs. Achievable
   meanwhile with `ASM_LINK=copy` (e.g. a committed `.envrc`) or `asm install

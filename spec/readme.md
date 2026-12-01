@@ -36,7 +36,7 @@ Architectural decisions are recorded as ADRs in `spec/decisions/`. Ordered by wh
 | [ADR-004](decisions/ADR-004-config-file-format.md) | Config File Format | Accepted | 2026-07-17 |
 | [ADR-005](decisions/ADR-005-config-versioning.md) | Config Schema Versioning | Accepted | 2026-07-17 |
 | [ADR-006](decisions/ADR-006-shorthand-syntax.md) | Shorthand Skill Syntax | Deferred | 2026-05-26 |
-| [ADR-007](decisions/ADR-007-agent-targeting.md) | Per-Skill Agent Targeting | Accepted | 2026-05-26 |
+| [ADR-007](decisions/ADR-007-install-targets.md) | Install Targets | Accepted | 2026-05-26 |
 | [ADR-008](decisions/ADR-008-config-filename.md) | Config Filename Resolution | Accepted | 2026-05-26 |
 | [ADR-009](decisions/ADR-009-lockfile.md) | Lockfile Format and Naming | Accepted | 2026-07-17 |
 | [ADR-010](decisions/ADR-010-implementation-language.md) | Implementation Language | Accepted | 2026-07-17 |
@@ -61,7 +61,7 @@ Behavioral specifications that span multiple commands or ADRs — narrower than 
 
 | Concept | Scope |
 |---------|-------|
-| [Install target resolution](concepts/install-targets.md) | Agent → directory resolution, de-duplication by resolved path, installed-name uniqueness, plan output |
+| [Install target resolution](concepts/install-targets.md) | Target → directory resolution, de-duplication by resolved path, installed-name uniqueness, plan output |
 | [CLI output and exit codes](concepts/cli-output.md) | stdout/stderr discipline, exit codes (incl. `diff`/`validate`), color/TTY rules |
 | [Manifest style and `asm init`](concepts/manifest-style.md) | Canonical key order, empty-`skills` validity, the exact `init` template |
 

@@ -9,7 +9,7 @@ Standard Unix separation — **stdout is the result, stderr is the commentary**:
 
 | Stream | Carries |
 |--------|---------|
-| stdout | The command's primary output: plans (`install --dry-run`), drift reports (`diff`), listings (`agents list`), generated content. What a user would pipe or redirect. |
+| stdout | The command's primary output: plans (`install --dry-run`), drift reports (`diff`), listings (`targets list`), generated content. What a user would pipe or redirect. |
 | stderr | Progress ("Cloning …", "Fetching …"), warnings, and all error messages. |
 
 Consequences:

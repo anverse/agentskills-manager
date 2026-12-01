@@ -21,7 +21,7 @@ Use **npm-style command naming** as defined in the README:
 | `asm upgrade [skill]` | Refresh lockfile to latest matching versions |
 | `asm validate` | Check that the manifest is well-formed |
 | `asm diff` | Show drift between installed skills and the lockfile |
-| `asm agents list` | List built-in agent definitions and their install paths |
+| `asm targets list` | List built-in targets and their install paths |
 
 The Terraform-style `plan` and `apply` commands are **not used**.
 

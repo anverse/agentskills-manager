@@ -1,10 +1,10 @@
-# Supported Agents
+# Built-in Targets
 
-The following agents are supported out of the box. Use the value in the **Codename** column as the agent identifier in `agentskills.yml`.
+asm knows the skill directories of the following agents out of the box. Each built-in target is named after the agent that reads its directory. Use the value in the **Target** column in `targets:` in `agentskills.yml`, or run `asm targets list`.
 
 Source: [vercel-labs/skills](https://github.com/vercel-labs/skills#supported-agents)
 
-| Agent | Codename | Project Path |
+| Agent | Target | Project Path |
 |-------|----------|--------------|
 | AiderDesk | `aider-desk` | `.aider-desk/skills/` |
 | Amp, Replit, Universal | `amp`, `replit`, `universal` | `.agents/skills/` |
@@ -72,4 +72,4 @@ Source: [vercel-labs/skills](https://github.com/vercel-labs/skills#supported-age
 | PromptScript | `promptscript` | `.agents/skills/` |
 | AdaL | `adal` | `.adal/skills/` |
 
-> The `default` codename installs to `.agents/skills/` — the cross-agent fallback path read by most agentskills-compatible tools.
+> The `default` target installs to `.agents/skills/` — the cross-agent fallback path read by most agentskills-compatible tools.

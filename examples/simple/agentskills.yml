@@ -3,19 +3,19 @@ version: 1
 
 # for now, everything is explicit. shorthand syntax will be introduced later.
 
-agents:          # define agents that the skills will be used by. If no agents are defined, all skills will be put into the default agent directory defined in the standard (.agents/skills). See docs/supported-agents.md for all built-in codenames.
-  - default      # uses .agents/skills/ as defined in the standard
-  - claude-code  # built-in agent config, known skills dir (.claude/skills/)
-  - goose        # built-in agent config, known skills dir (.goose/skills/)
-  - name: my-agent # custom agent definition
-    path: .my-agent/skills/ # custom path to the skills dir for this agent.
+targets:         # directories the skills are installed into. If no targets are defined, all skills go to the 'default' target (.agents/skills/). See docs/targets.md for all built-in targets.
+  - default      # .agents/skills/, the cross-agent location
+  - claude-code  # built-in target, .claude/skills/
+  - goose        # built-in target, .goose/skills/
+  - name: my-agent # custom target definition
+    path: .my-agent/skills/ # directory for this target
 
 skills:
 
   - source: https://github.com/obra/superpowers # source repository to find the skill
     skill: brainstorming # skill name or path to the skill. will first search in the skills dir, if not present, in the repo root. otherwise not found.
     # no name specified, will use skill name
-    # no agent list specified, will use all global defined agents
+    # no targets specified, will use the global targets
     # no sha specified, will use latest
     # no version specified, will use latest
     # no branch specified, will use default branch of the source repository
@@ -23,7 +23,7 @@ skills:
   - name: test-driven-development # optional name to use for the skill, if not specified will use skill name
     source: https://github.com/mattpocock/skills
     skill: tdd
-    agents: [default, my-agent] # optional list of agents to use the skill, if not specified will use all global defined agents
+    targets: [default, my-agent] # optional list of targets for this skill, if not specified will use the global targets
     version: v1.1.0 # optional version to use for the skill, if not specified will use latest
 
   - source: git@github.com:anthropics/skills # scp-style ssh remote (as copied from the forge), useful for private repos; ssh://git@github.com/anthropics/skills works too

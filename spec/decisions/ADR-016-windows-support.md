@@ -26,7 +26,7 @@ This is worse than either clean option. It creates false confidence (the code lo
 
 **Windows is supported from v0.1.0.** It is a first-class platform alongside macOS and Linux.
 
-The agents this tool serves — Claude Code, Cursor, Goose, and most others in `docs/agents.md` — all run on Windows. A package manager for those agents must run on Windows too.
+The agents this tool serves — Claude Code, Cursor, Goose, and most others in `docs/targets.md` — all run on Windows. A package manager for those agents must run on Windows too.
 
 ## What this means in practice
 

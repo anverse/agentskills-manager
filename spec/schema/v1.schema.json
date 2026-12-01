@@ -16,11 +16,11 @@
       "type": "string",
       "description": "Optional path to the lockfile. Defaults to 'agentskills.lock' in the same directory as this file."
     },
-    "agents": {
+    "targets": {
       "type": "array",
-      "description": "Default set of agents to install skills for. Skills without their own 'agents' list use this as the default. If omitted, skills are installed to .agents/skills/ (the cross-agent default).",
+      "description": "Default install targets: the directories skills are installed into. Skills without their own 'targets' list use this as the default. If omitted, skills are installed to the 'default' target (.agents/skills/, the cross-agent location). Target names must be unique within the list. See ADR-007.",
       "items": {
-        "$ref": "#/$defs/agentEntry"
+        "$ref": "#/$defs/target"
       }
     },
     "skills": {
@@ -32,32 +32,32 @@
     }
   },
   "$defs": {
-    "agentEntry": {
-      "description": "An agent to target for skill installation. Either a built-in agent name or a custom agent definition.",
+    "target": {
+      "description": "An install target: a directory skills are installed into. Either a built-in target name or a custom target definition.",
       "oneOf": [
         {
           "type": "string",
-          "description": "Built-in agent name. See docs/supported-agents.md for the full list.",
+          "description": "Built-in target name, named after the agent that reads the directory. See docs/targets.md for the full list.",
           "examples": ["default", "claude-code", "cursor", "goose", "opencode", "codex", "gemini-cli", "github-copilot", "windsurf", "continue", "cline"]
         },
         {
-          "$ref": "#/$defs/customAgent"
+          "$ref": "#/$defs/customTarget"
         }
       ]
     },
-    "customAgent": {
+    "customTarget": {
       "type": "object",
-      "description": "Custom agent definition for agents asm doesn't know about out of the box.",
+      "description": "Custom target definition, for directories asm doesn't know out of the box. A name that matches a built-in target overrides its path.",
       "required": ["name", "path"],
       "additionalProperties": false,
       "properties": {
         "name": {
           "type": "string",
-          "description": "Identifier for this agent. Used to reference it in per-skill 'agents' lists."
+          "description": "Identifier for this target. Used to reference it in per-skill 'targets' lists."
         },
         "path": {
           "type": "string",
-          "description": "Filesystem path where skills should be installed for this agent (relative to the project root).",
+          "description": "Directory where skills are installed for this target (relative to the project root).",
           "examples": [".my-agent/skills/"]
         }
       }
@@ -126,11 +126,11 @@
           "type": "string",
           "description": "Branch to track. Mutually exclusive with 'version' and 'sha' (ADR-021). If no selector is set, uses the repository's default branch."
         },
-        "agents": {
+        "targets": {
           "type": "array",
-          "description": "Agents to install this skill for. Overrides the global 'agents' list entirely. Accepts the same entries as the global agents block, including custom agent definitions.",
+          "description": "Install targets for this skill. Replaces the global 'targets' list entirely. Accepts the same entries as the global list, including custom target definitions.",
           "items": {
-            "$ref": "#/$defs/agentEntry"
+            "$ref": "#/$defs/target"
           }
         }
       }
@@ -150,11 +150,11 @@
           "description": "Local filesystem path to the skill directory (relative to the project root or absolute).",
           "examples": ["../my-skills-repo/skills/code-reviewer", "./local-skills/reviewer"]
         },
-        "agents": {
+        "targets": {
           "type": "array",
-          "description": "Agents to install this skill for. Overrides the global 'agents' list entirely.",
+          "description": "Install targets for this skill. Replaces the global 'targets' list entirely. Accepts the same entries as the global list, including custom target definitions.",
           "items": {
-            "$ref": "#/$defs/agentEntry"
+            "$ref": "#/$defs/target"
           }
         }
       }

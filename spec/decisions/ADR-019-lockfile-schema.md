@@ -89,7 +89,7 @@ Deliberately **not** recorded:
 
 - **Constraints** (`^2.0.0`) — the manifest holds intent, the lockfile holds
   resolution (Cargo model).
-- **Agents / materialization strategy** — runtime, per-machine (ADR-017).
+- **Targets / materialization strategy** — runtime, per-machine (ADR-017).
 - **Timestamps** — churn without information; every save would dirty the file
   (`vercel-labs/skills` learned this).
 

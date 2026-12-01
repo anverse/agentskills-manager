@@ -104,7 +104,7 @@ It records the exact commit and a content hash of every skill, so every later `a
 Commit both files to git.
 
 By default, skills install to `.agents/skills/`, the cross-agent location read by agentskills-compatible tools.
-To target a specific agent like Claude Code (which reads `.claude/skills/`), see [Targeting agents](#targeting-agents).
+To install for a specific agent like Claude Code (which reads `.claude/skills/`), see [Install targets](#install-targets).
 
 ## Core ideas
 
@@ -112,9 +112,10 @@ To target a specific agent like Claude Code (which reads `.claude/skills/`), see
 - **You choose the version.** Pin a tag with `version:` or a commit with `sha:`, or follow a `branch:`. Pin a tag or commit for skills you rely on.
 - **Nothing changes by surprise.** Skills only change when you edit `agentskills.yml` or run `asm upgrade`. Both show up as a diff of the lockfile, ready for review.
 
-## Targeting agents
+## Install targets
 
-`asm` lets you control which agents you're targeting and where skills land.
+A target is a directory `asm` installs skills into.
+You choose the targets, so skills land where your agents look for them.
 
 Different agents read skills from different directories.
 Claude Code reads `.claude/skills/`, Cursor reads `.cursor/skills/`, and most agentskills-compatible tools read `.agents/skills/` as the cross-agent default.
@@ -124,15 +125,15 @@ Claude Code reads `.claude/skills/`, Cursor reads `.cursor/skills/`, and most ag
 If you don't configure anything, `asm` installs to `.agents/skills/` which is the broadest-compatibility location.
 Most modern agents read this directory.
 
-### Declaring target agents globally
+### Declaring targets globally
 
-Add an `agents` block at the root of `agentskills.yml` to declare which agents your project targets.
-Skills will be installed to all targeted agents' directories.
+Add a `targets` list at the root of `agentskills.yml`.
+Every skill is installed into all of these directories.
 
 ```yaml
 version: 1
 
-agents:
+targets:
   - default          # installs to .agents/skills/
   - claude-code      # installs to .claude/skills/
   - cursor           # installs to .cursor/skills/
@@ -142,44 +143,44 @@ skills:
     source: https://github.com/anthropics/skills
 ```
 
-`asm` ships with built-in definitions for common agents (`default`, `claude-code`, `cursor`, and others as the ecosystem grows). Run `asm agents list` to see the built-in list.
+`asm` ships with built-in targets for common agents (`default`, `claude-code`, `cursor`, and others as the ecosystem grows). Each is named after the agent that reads its directory. Run `asm targets list` to see the built-in list.
 
-### Custom agent definitions
+### Custom targets
 
-If you use an agent `asm` doesn't know about, define it inline:
+If you use an agent `asm` doesn't know about, define its directory inline:
 
 ```yaml
-agents:
+targets:
   - name: my-custom-agent
     path: .myagent/skills
 ```
 
-### Per-skill agent targeting
+### Per-skill targets
 
-Sometimes a skill only makes sense for a specific agent (e.g. a Cursor-specific workflow that doesn't apply to Claude Code). Override the targeting per skill:
+Sometimes a skill only makes sense for a specific agent (e.g. a Cursor-specific workflow that doesn't apply to Claude Code). Override the targets per skill:
 
 ```yaml
-agents:
+targets:
   - claude-code
   - cursor
 
 skills:
   - skill: code-reviewer
     source: https://github.com/anthropics/skills
-    # uses both targeted agents (default behavior)
+    # uses both global targets (default behavior)
 
   - skill: cursor-helper
     source: https://github.com/community/skills
-    agents: [cursor]              # only installs for Cursor
+    targets: [cursor]             # only installs for Cursor
 
   - skill: claude-debug
     source: https://github.com/community/skills
-    agents: [claude-code]         # only installs for Claude Code
+    targets: [claude-code]        # only installs for Claude Code
 ```
 
-### Why declare agents at all?
+### Why declare targets at all?
 
-If you're fine with the default `.agents/skills/` location and your agent reads it, you don't need to declare anything. Declaring agents matters when:
+If you're fine with the default `.agents/skills/` location and your agent reads it, you don't need to declare anything. Declaring targets matters when:
 
 - **You target specifically one agent**. Or a new agent doesn't comply with the standard that falls-back to `.agents/skills/`.
 - **You support multiple agents on the same project**. Declaring them means new contributors get the right skills installed for whichever agent they use.
@@ -197,7 +198,7 @@ If you're fine with the default `.agents/skills/` location and your agent reads 
 | `asm upgrade [skill]` | Refresh lockfile to latest matching versions |
 | `asm validate` | Check that the manifest is well-formed |
 | `asm diff` | Show drift between installed skills and the lockfile |
-| `asm agents list` | List the agents `asm` knows about out of the box (e.g. `claude-code`, `cursor`, `default`) along with the skill directories they install to — useful when declaring `agents:` in `agentskills.yml` |
+| `asm targets list` | List the built-in targets (e.g. `claude-code`, `cursor`, `default`) along with the directories they install to — useful when declaring `targets:` in `agentskills.yml` |
 
 ## Configuration reference
 
@@ -205,7 +206,7 @@ See [`spec/schema/v1.schema.json`](spec/schema/v1.schema.json) for the full `age
 
 - `source` supports `https://` and `ssh://` URLs as well as scp-style `git@host:path` (git); use a local `path:` (without `source`) for development. The scheme is required — bare `github.com/owner/repo` is not accepted
 - `version` pins an exact tag (e.g. `v1.1.0`); use `sha:` to pin an exact commit, or `branch:` to track a branch — the three are mutually exclusive (semver constraints like `^2.0.0` are planned, not yet supported)
-- `agents` at the root sets the default install targets; per-skill `agents:` overrides it entirely
+- `targets` at the root sets the default install targets; per-skill `targets:` overrides it entirely
 - `lockfile:` optionally sets a custom lockfile path (defaults to `agentskills.lock` next to the config)
 
 ## Alternatives

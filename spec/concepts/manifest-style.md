@@ -10,11 +10,11 @@ asm-*written* files (from `init` and `add`) follow one canonical order:
 
 1. `version` — always first
 2. `lockfile` — if set (and future top-level metadata)
-3. `agents`
+3. `targets`
 4. `skills`
 
 Within a skill entry: `name`, `source`, `skill`, `path`, `version`/`sha`/
-`branch`, `agents` — identity first, location second, revision third,
+`branch`, `targets` — identity first, location second, revision third,
 targeting last. `asm add` appends new entries at the end of `skills:` and
 never reorders or reformats existing content (ADR-022).
 
@@ -41,10 +41,11 @@ file — it never overwrites. The generated file:
 # yaml-language-server: $schema=https://agentskills.io/schema/v1.schema.json
 version: 1
 
-# Agents to install skills for. Each agent reads skills from its own
-# directory; 'default' (.agents/skills/) is the cross-agent location most
-# agents read. Full list: asm agents list, or docs/supported-agents.md.
-agents:
+# Targets: the directories skills are installed into. Each agent reads
+# skills from its own directory; 'default' (.agents/skills/) is the
+# cross-agent location most agents read. Full list: asm targets list, or
+# docs/targets.md.
+targets:
   - default
   # - claude-code
   # - kilo
@@ -61,7 +62,7 @@ Properties of this template:
 - **Valid as generated** — `asm validate` passes immediately; `asm install`
   reports nothing to install. First success is one uncomment away.
 - `version: 1` pins the current (latest) config schema (ADR-005).
-- `agents:` shows the pattern: `default` active, two real alternatives
+- `targets:` shows the pattern: `default` active, two real alternatives
   (`claude-code`, `kilo`) commented as templates, a pointer to the full list.
 - One fully-formed example skill, commented, using a real public repo and the
   common field triple (`source`/`skill`/`version`).
@@ -70,5 +71,5 @@ Properties of this template:
   at that URL, editors ignore it silently — the line still documents where
   the schema lives.
 
-`init` takes no flags in v0.1 (no `--agents`, no interactive prompts) —
+`init` takes no flags in v0.1 (no `--targets`, no interactive prompts) —
 the template is small enough that editing it *is* the onboarding.
